@@ -140,7 +140,7 @@ export const FALLBACK_SITE_CONTENT: SiteContent = {
   statStudents: 2500,
   statEmployed: 95,
   statYears: 3,
-  contactEmail: "hello@itadis.edu",
+  contactEmail: "info@itadis.kg",
   contactPhone: "+996 (700) 123-456",
   contactAddress: "Bishkek, Kyrgyzstan",
   updatedAt: new Date().toISOString(),

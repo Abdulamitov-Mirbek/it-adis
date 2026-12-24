@@ -8,8 +8,8 @@ import { badRequest, handle } from "@/lib/server/http";
  * Multipart rather than a base64 JSON field, which would inflate the image by a
  * third and blow through the JSON body cap.
  *
- * Note: Vercel Functions reject request bodies over 4.5 MB before this code
- * runs, so on Vercel the effective ceiling is a little under that, not 5 MB.
+ * The 4 MB photo limit sits under Vercel's 4.5 MB request-body ceiling, with
+ * room for the multipart envelope around the file.
  */
 export async function POST(
   req: NextRequest,
@@ -26,8 +26,9 @@ export async function POST(
 
     // Rejected on the declared size so an oversized upload is never buffered.
     const declaredLength = Number(req.headers.get("content-length") ?? 0);
-    if (declaredLength > MAX_PHOTO_BYTES) {
-      throw badRequest("Image must be 5 MB or smaller");
+    // The multipart envelope adds a few hundred bytes around the file itself.
+    if (declaredLength > MAX_PHOTO_BYTES + 64 * 1024) {
+      throw badRequest("Image must be 4 MB or smaller");
     }
 
     let form: FormData;

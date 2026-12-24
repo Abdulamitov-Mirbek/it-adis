@@ -63,7 +63,7 @@ function toFormState(teacher: Teacher): FormState {
   };
 }
 
-const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 
 export function TeacherFormDialog({
   open,

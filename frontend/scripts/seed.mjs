@@ -249,7 +249,7 @@ async function ensureBucket() {
 
   const { error: createError } = await supabase.storage.createBucket(BUCKET, {
     public: true,
-    fileSizeLimit: 5 * 1024 * 1024,
+    fileSizeLimit: 4 * 1024 * 1024,
     allowedMimeTypes: ["image/jpeg", "image/png", "image/webp"],
   });
   check(`create bucket ${BUCKET}`, createError);

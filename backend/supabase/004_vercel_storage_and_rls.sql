@@ -35,14 +35,14 @@ ON CONFLICT ("id") DO NOTHING;
 -- Uploads and deletes go through the server with the secret key, which
 -- bypasses storage RLS, so no INSERT/UPDATE/DELETE policies are needed either
 -- (and none are wanted: without them nobody with the anon key can write).
--- Limits match the API: 5 MB, JPEG / PNG / WebP.
+-- Limits match the API: 4 MB, JPEG / PNG / WebP.
 
 INSERT INTO storage.buckets ("id", "name", "public", "file_size_limit", "allowed_mime_types")
 VALUES (
   'teacher-photos',
   'teacher-photos',
   true,
-  5242880,
+  4194304,
   ARRAY['image/jpeg', 'image/png', 'image/webp']
 )
 ON CONFLICT ("id") DO UPDATE SET

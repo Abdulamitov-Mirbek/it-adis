@@ -25,7 +25,7 @@ Root Directory проекта: `frontend`.
    1. `backend/supabase/001_baseline.sql`: типы, `courses`, `applications`, `admin_users`
    2. `backend/supabase/002_admin_managed_content.sql`: `teachers`, `reviews`, `site_content`, `page_views`, поля `isRead`/`readAt`
    3. `backend/supabase/003_teacher_photos.sql`: колонка `teachers.photoUrl`
-   4. `backend/supabase/004_vercel_storage_and_rls.sql`: публичный bucket `teacher-photos` (5 MB, JPEG/PNG/WebP), RLS на всех таблицах, строка `site_content`
+   4. `backend/supabase/004_vercel_storage_and_rls.sql`: публичный bucket `teacher-photos` (4 MB, JPEG/PNG/WebP), RLS на всех таблицах, строка `site_content`
 3. Скопируйте `SUPABASE_URL` и secret key в Vercel (см. таблицу) и в `frontend/.env.local` для запуска скриптов локально:
    ```
    SUPABASE_URL=https://xxxx.supabase.co
@@ -65,6 +65,6 @@ npm run create-admin -- info@itadis.kg "Имя Фамилия" --update
 ## Что важно знать
 
 - **Лимиты запросов действуют внутри одного экземпляра функции.** Вход в админку ограничен 5 попытками в минуту, заявки 5 в час, аналитика 30 в минуту. Лимиты хранятся в памяти функции, а на Vercel экземпляров может быть несколько, и у каждого свой счётчик. От случайного флуда и простого скрипта это защищает, от распределённой атаки нет. Если понадобится строже, есть Vercel WAF rate limiting или общий счётчик в Upstash Redis.
-- **Фото до ~4.5 MB.** Vercel не пропускает тело запроса больше 4.5 MB, поэтому файл чуть меньше 5 MB админка примет, а Vercel отклонит.
+- **Фото наставников до 4 MB.** Vercel не пропускает тело запроса больше 4.5 MB, поэтому лимит в админке, в API и в bucket — 4 MB.
 - Если Supabase недоступен (или переменные не заданы), публичные разделы (курсы, наставники, статистика) показывают встроенные данные из `frontend/lib/server/fallback-data.ts`, а админка показывает ошибку «нет связи».
 - Бесплатный проект Supabase засыпает после недели без запросов. Разбудить его можно в панели Supabase.

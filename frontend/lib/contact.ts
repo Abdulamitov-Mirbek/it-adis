@@ -6,7 +6,7 @@
  * mailto:/tel: hrefs and map links belong here — they must never differ
  * between languages.
  */
-export const CONTACT_EMAIL = "mmrek07@gmail.com";
+export const CONTACT_EMAIL = "info@itadis.kg";
 
 /** Human-readable phone number. */
 export const CONTACT_PHONE = "+996 558 553 177";

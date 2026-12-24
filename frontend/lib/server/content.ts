@@ -193,8 +193,12 @@ const PHOTO_EXTENSIONS: Record<string, string> = {
   "image/webp": "webp",
 };
 
-/** 5 MB. A headshot is well under this; anything larger is a mistake. */
-export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+/**
+ * 4 MB. A headshot is well under this; anything larger is a mistake. Kept
+ * below Vercel's 4.5 MB request-body ceiling so the limit the admin sees is
+ * the one that actually applies.
+ */
+export const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 
 export async function uploadTeacherPhoto(id: string, file: File): Promise<Teacher> {
   await assertExists("teacher", id);
@@ -205,7 +209,7 @@ export async function uploadTeacherPhoto(id: string, file: File): Promise<Teache
   }
   if (file.size > MAX_PHOTO_BYTES) {
     throw badRequest(
-      `Image is ${(file.size / 1024 / 1024).toFixed(1)} MB; the limit is 5 MB.`
+      `Image is ${(file.size / 1024 / 1024).toFixed(1)} MB; the limit is 4 MB.`
     );
   }
 
