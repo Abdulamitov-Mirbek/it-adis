@@ -1,7 +1,10 @@
-import { NextRequest } from "next/server";
-import { proxyToBackend } from "@/lib/server/backend";
+import { findPublicReviews } from "@/lib/server/content";
 import { FALLBACK_REVIEWS } from "@/lib/server/fallback-data";
+import { handle } from "@/lib/server/http";
 
-export async function GET(req: NextRequest) {
-  return proxyToBackend(req, { path: "/reviews", fallback: () => FALLBACK_REVIEWS });
+export const dynamic = "force-dynamic";
+
+/** Published reviews. Built-in content only if the database cannot be read. */
+export async function GET() {
+  return handle("GET /api/public/reviews", findPublicReviews, () => FALLBACK_REVIEWS);
 }

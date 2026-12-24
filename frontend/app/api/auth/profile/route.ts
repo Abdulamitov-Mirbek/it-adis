@@ -1,6 +1,10 @@
 import { NextRequest } from "next/server";
-import { proxyToBackend } from "@/lib/server/backend";
+import { getProfile, requireAdmin } from "@/lib/server/auth";
+import { handle } from "@/lib/server/http";
 
 export async function GET(req: NextRequest) {
-  return proxyToBackend(req, { path: "/auth/profile", requireAuth: true });
+  return handle("GET /api/auth/profile", async () => {
+    const { userId } = await requireAdmin(req);
+    return getProfile(userId);
+  });
 }

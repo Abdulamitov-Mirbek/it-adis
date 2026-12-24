@@ -1,15 +1,25 @@
 import { NextRequest } from "next/server";
-import { proxyToBackend } from "@/lib/server/backend";
+import { requireAdmin } from "@/lib/server/auth";
+import {
+  REVIEW_SCHEMA,
+  removeReview,
+  updateReview,
+  type ReviewInput,
+} from "@/lib/server/content";
+import { handle, readJsonObject } from "@/lib/server/http";
+import { validate } from "@/lib/server/validate";
 
 export async function PATCH(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  return proxyToBackend(req, {
-    path: `/reviews/${encodeURIComponent(id)}`,
-    method: "PATCH",
-    requireAuth: true,
+  return handle("PATCH /api/admin/reviews/:id", async () => {
+    await requireAdmin(req);
+    const input = validate<ReviewInput>(await readJsonObject(req), REVIEW_SCHEMA, {
+      partial: true,
+    });
+    return updateReview(id, input);
   });
 }
 
@@ -18,9 +28,8 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  return proxyToBackend(req, {
-    path: `/reviews/${encodeURIComponent(id)}`,
-    method: "DELETE",
-    requireAuth: true,
+  return handle("DELETE /api/admin/reviews/:id", async () => {
+    await requireAdmin(req);
+    return removeReview(id);
   });
 }

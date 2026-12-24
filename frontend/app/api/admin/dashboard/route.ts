@@ -1,6 +1,11 @@
 import { NextRequest } from "next/server";
-import { proxyToBackend } from "@/lib/server/backend";
+import { getDashboardStats } from "@/lib/server/applications";
+import { requireAdmin } from "@/lib/server/auth";
+import { handle } from "@/lib/server/http";
 
 export async function GET(req: NextRequest) {
-  return proxyToBackend(req, { path: "/admin/dashboard", requireAuth: true });
+  return handle("GET /api/admin/dashboard", async () => {
+    await requireAdmin(req);
+    return getDashboardStats();
+  });
 }

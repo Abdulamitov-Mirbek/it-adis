@@ -1,12 +1,23 @@
 import { NextRequest } from "next/server";
-import { proxyToBackend } from "@/lib/server/backend";
+import {
+  APPLICATION_SCHEMA,
+  createApplication,
+  type ApplicationInput,
+} from "@/lib/server/applications";
+import { handle, readJsonObject } from "@/lib/server/http";
+import { APPLICATION_LIMIT, enforceRateLimit } from "@/lib/server/rate-limit";
+import { validate } from "@/lib/server/validate";
 
 /**
- * Deliberately has no fallback. The previous version answered "Application
- * received (dev mode)" when no backend was configured, so a prospective
- * student got a success message for a form submission that was written
- * nowhere. A visible failure they can retry is far better than a silent loss.
+ * Public application form.
+ *
+ * Deliberately has no fallback: a success message for a submission that was
+ * written nowhere is worse than a visible failure the applicant can retry.
  */
 export async function POST(req: NextRequest) {
-  return proxyToBackend(req, { path: "/applications", method: "POST" });
+  return handle("POST /api/applications", async () => {
+    enforceRateLimit(req, APPLICATION_LIMIT);
+    const input = validate<ApplicationInput>(await readJsonObject(req), APPLICATION_SCHEMA);
+    return createApplication(input);
+  });
 }

@@ -1,7 +1,7 @@
 import type { Course, Review, SiteContent, Stats, Teacher } from "@/lib/api";
 
 /**
- * Content served when the backend cannot be reached, so a marketing visitor
+ * Content served when the database cannot be read, so a marketing visitor
  * never sees a broken page. Public endpoints only — never the admin ones.
  *
  * The slugs here MUST match the keys in lib/course-meta.ts and the

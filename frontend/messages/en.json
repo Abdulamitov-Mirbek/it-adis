@@ -661,7 +661,7 @@
     "states": {
       "cannotReach": "Cannot reach the server",
       "wentWrong": "Something went wrong",
-      "backendHint": "If this persists, check that BACKEND_API_URL is set correctly in the deployment settings.",
+      "backendHint": "If this persists, check that SUPABASE_URL and SUPABASE_SECRET_KEY are set correctly in the deployment settings and that the Supabase project is not paused.",
       "tryAgain": "Try again"
     },
     "pagination": {

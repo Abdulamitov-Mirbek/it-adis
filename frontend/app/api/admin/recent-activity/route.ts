@@ -1,6 +1,11 @@
 import { NextRequest } from "next/server";
-import { proxyToBackend } from "@/lib/server/backend";
+import { getRecentActivity } from "@/lib/server/applications";
+import { requireAdmin } from "@/lib/server/auth";
+import { handle } from "@/lib/server/http";
 
 export async function GET(req: NextRequest) {
-  return proxyToBackend(req, { path: "/admin/recent-activity", requireAuth: true });
+  return handle("GET /api/admin/recent-activity", async () => {
+    await requireAdmin(req);
+    return getRecentActivity();
+  });
 }
