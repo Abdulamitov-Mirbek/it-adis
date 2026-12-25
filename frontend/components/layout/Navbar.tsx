@@ -79,7 +79,7 @@ export function Navbar() {
               aria-label="IT ADIS home"
             >
               <div className="relative">
-                <ITAdisLogoInline height={34} />
+                <ITAdisLogoInline height={42} />
                 {/* subtle glow behind logo */}
                 <div className="absolute inset-0 bg-green-600 blur-2xl opacity-0 group-hover:opacity-10 transition-opacity rounded-full pointer-events-none" />
               </div>
@@ -135,7 +135,7 @@ export function Navbar() {
       >
         <div className="absolute inset-0 bg-dark/95 backdrop-blur-2xl" />
         <div className="relative z-10 flex flex-col items-center justify-center h-full gap-7 px-8">
-          <ITAdisLogoInline height={40} />
+          <ITAdisLogoInline height={52} />
           {NAV_LINKS.map((link, i) => (
             <button
               key={link.href}
