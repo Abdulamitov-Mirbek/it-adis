@@ -26,6 +26,7 @@ Root Directory проекта: `frontend`.
    2. `backend/supabase/002_admin_managed_content.sql`: `teachers`, `reviews`, `site_content`, `page_views`, поля `isRead`/`readAt`
    3. `backend/supabase/003_teacher_photos.sql`: колонка `teachers.photoUrl`
    4. `backend/supabase/004_vercel_storage_and_rls.sql`: публичный bucket `teacher-photos` (4 MB, JPEG/PNG/WebP), RLS на всех таблицах, строка `site_content`
+   5. `backend/supabase/005_service_role_grants.sql`: права для secret key (роль `service_role`). В новых проектах Supabase без них сайт получает «permission denied for table»
 3. Скопируйте `SUPABASE_URL` и secret key в Vercel (см. таблицу) и в `frontend/.env.local` для запуска скриптов локально:
    ```
    SUPABASE_URL=https://xxxx.supabase.co

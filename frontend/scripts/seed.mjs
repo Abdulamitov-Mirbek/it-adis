@@ -91,6 +91,21 @@ const COURSES = [
     order: 4,
     tags: ["AI", "LLMs", "Productivity", "Vibe Coding"],
   },
+  {
+    // The site already styles this course (lib/course-meta.ts) and lists a
+    // Flutter mentor; the old seed simply never created the row.
+    slug: "flutter-development",
+    title: "Flutter & Mobile Development",
+    description: "Build apps for both phones from a single codebase, and publish them.",
+    longDesc:
+      "Dart from the ground up, then Flutter widgets, navigation and state management. Network layers, offline storage and testing, finishing with a signed release submitted to the Play Store.",
+    duration: "5 months",
+    level: "BEGINNER",
+    price: 35000,
+    isFeatured: true,
+    order: 5,
+    tags: ["Flutter", "Dart", "Android", "iOS"],
+  },
 ];
 
 /**
