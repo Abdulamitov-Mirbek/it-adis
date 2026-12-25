@@ -38,9 +38,12 @@ const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
     "bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 hover:border-red-300 focus-visible:outline-red-600",
 };
 
+// Below `sm` (phones) both sizes grow to a 40px+ tap target. The phone sizes
+// are `max-sm:` variants so a caller's own `h-*` still governs from `sm` up and
+// the desktop density is unchanged.
 const BUTTON_SIZES: Record<ButtonSize, string> = {
-  sm: "h-8 px-3 text-[13px] gap-1.5",
-  md: "h-10 px-4 text-sm gap-2",
+  sm: "h-8 max-sm:h-10 px-3 text-[13px] gap-1.5",
+  md: "h-10 max-sm:h-11 px-4 text-sm gap-2",
 };
 
 export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -101,14 +104,14 @@ export function CardHeader({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 px-5 py-4 border-b border-dark-border">
+    <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 px-4 sm:px-5 py-4 border-b border-dark-border">
       <div className="min-w-0">
         <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
         {description && (
           <p className="text-[13px] text-slate-500 mt-0.5">{description}</p>
         )}
       </div>
-      {action && <div className="shrink-0">{action}</div>}
+      {action && <div className="shrink-0 max-w-full">{action}</div>}
     </div>
   );
 }
@@ -168,15 +171,17 @@ export function StatusBadge({ tone, label }: { tone: BadgeTone; label: string })
 
 // ── Form controls ───────────────────────────────────────────────────────────
 
+// 16px text on phones: iOS Safari zooms the page into any focused field whose
+// font is smaller than that, and never zooms back out.
 const FIELD_STYLES =
-  "w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-900 " +
+  "w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm max-sm:text-base text-slate-900 " +
   "placeholder:text-slate-400 transition-colors " +
   "focus:border-green-200 focus:outline-none focus:ring-2 focus:ring-green-600/30 focus:bg-slate-100 " +
   "disabled:opacity-50 disabled:cursor-not-allowed";
 
 export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
   function Input({ className, ...props }, ref) {
-    return <input ref={ref} className={cn(FIELD_STYLES, "h-10", className)} {...props} />;
+    return <input ref={ref} className={cn(FIELD_STYLES, "h-10 max-sm:h-11", className)} {...props} />;
   }
 );
 
@@ -196,7 +201,7 @@ export const Select = forwardRef<
     // surface, so the options carry their own background explicitly.
     <select
       ref={ref}
-      className={cn(FIELD_STYLES, "h-10 pr-8 [&>option]:bg-dark-card [&>option]:text-slate-900", className)}
+      className={cn(FIELD_STYLES, "h-10 max-sm:h-11 pr-8 [&>option]:bg-dark-card [&>option]:text-slate-900", className)}
       {...props}
     >
       {children}

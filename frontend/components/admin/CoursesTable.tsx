@@ -85,7 +85,7 @@ export function CoursesTable() {
 
         {actionError && (
           <p
-            className="mx-5 mt-4 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-[13px] text-red-700"
+            className="mx-4 sm:mx-5 mt-4 rounded-lg bg-red-50 border border-red-200 px-3 py-2 text-[13px] text-red-700"
             role="alert"
           >
             {actionError}
@@ -113,7 +113,82 @@ export function CoursesTable() {
 
         {!isLoading && !error && courses.length > 0 && (
           <>
-            <TableWrap>
+            {/* Phones: a card per course with the actions as full-size
+                buttons, instead of a six-column table scrolled sideways. */}
+            <ul className="md:hidden divide-y divide-dark-border">
+              {courses.map((course) => {
+                const level = levelMeta(course.level);
+                return (
+                  <li key={course.id} className="px-4 py-4 space-y-3">
+                    <div className="min-w-0">
+                      <p className="font-medium text-slate-900 break-words">{course.title}</p>
+                      <p className="text-[13px] text-slate-500 mt-0.5 line-clamp-2">
+                        {course.description}
+                      </p>
+                      <p className="text-[11px] text-slate-500 font-mono mt-1 break-all">
+                        /{course.slug}
+                        <span className="mx-1.5" aria-hidden="true">
+                          ·
+                        </span>
+                        {t("added", { date: formatDate(course.createdAt) })}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <StatusBadge
+                        tone={course.isActive ? "green" : "neutral"}
+                        label={course.isActive ? t("active") : t("archived")}
+                      />
+                      <Badge tone={level.tone}>{level.label}</Badge>
+                      {course.isFeatured && <Badge tone="amber">{t("featured")}</Badge>}
+                    </div>
+
+                    <dl className="grid grid-cols-2 gap-3 text-[13px]">
+                      <div className="min-w-0">
+                        <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                          {t("columns.duration")}
+                        </dt>
+                        <dd className="text-slate-700 mt-0.5 break-words">{course.duration}</dd>
+                      </div>
+                      <div className="min-w-0">
+                        <dt className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                          {t("columns.applications")}
+                        </dt>
+                        <dd className="text-slate-900 mt-0.5 tabular-nums">
+                          {course._count?.applications ?? 0}
+                        </dd>
+                      </div>
+                    </dl>
+
+                    <div className="flex gap-2">
+                      <Button
+                        className="flex-1"
+                        onClick={() => openEdit(course)}
+                        aria-label={t("editAria", { title: course.title })}
+                      >
+                        <Pencil size={14} aria-hidden="true" />
+                        {t("edit")}
+                      </Button>
+                      {course.isActive && (
+                        <Button
+                          variant="danger"
+                          className="w-11 px-0"
+                          loading={pendingDelete === course.slug}
+                          onClick={() => handleDelete(course)}
+                          aria-label={t("archiveAria", { title: course.title })}
+                        >
+                          {pendingDelete !== course.slug && (
+                            <Trash2 size={16} aria-hidden="true" />
+                          )}
+                        </Button>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+
+            <TableWrap className="hidden md:block">
               <thead>
                 <tr>
                   <Th>{t("columns.course")}</Th>

@@ -14,9 +14,18 @@ import { Button } from "./primitives";
  * out from under the sidebar.
  */
 
-export function TableWrap({ children }: { children: React.ReactNode }) {
+export function TableWrap({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  // `relative` matters: without a positioned ancestor, the `sr-only` (absolute)
+  // labels in the header cells escape the scroll box and stretch the whole
+  // page sideways on a phone.
   return (
-    <div className="overflow-x-auto">
+    <div className={cn("relative overflow-x-auto", className)}>
       <table className="w-full min-w-[640px] border-collapse text-left">{children}</table>
     </div>
   );
@@ -96,7 +105,7 @@ export function Pagination({
   const last = Math.min(page * limit, total);
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3 border-t border-dark-border">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 sm:px-5 py-3 border-t border-dark-border">
       <p className="text-[13px] text-slate-500" aria-live="polite">
         {/* Rich text rather than three separate strings: Russian puts the
             range and the total in a different order, and splitting the
