@@ -6,7 +6,8 @@
     "teachers": "Teachers",
     "reviews": "Reviews",
     "contact": "Contact",
-    "apply": "Apply Now"
+    "apply": "Apply Now",
+    "faq": "FAQ"
   },
   "hero": {
     "title1": "Your Future",
@@ -165,27 +166,18 @@
     "energy": "green energy",
     "branch1": "Manas Ave 64/1, Bishkek",
     "branch2": "Frunze St 278, Bishkek",
-    "sections": {
-      "Programs": [
-        "Python",
-        "JavaScript",
-        "Frontend",
-        "Flutter",
-        "Vibe Coding"
-      ],
-      "Company": [
-        "About Us",
-        "Our Team",
-        "Careers",
-        "Blog",
-        "Press"
-      ],
-      "Support": [
-        "FAQ",
-        "Contact",
-        "Privacy Policy",
-        "Terms of Service"
-      ]
+    "headings": {
+      "programs": "Programmes",
+      "school": "School",
+      "help": "Help"
+    },
+    "links": {
+      "about": "About us",
+      "journey": "How it works",
+      "teachers": "Teachers",
+      "reviews": "Reviews",
+      "faq": "FAQ",
+      "contact": "Contact"
     }
   },
   "tech": {
@@ -512,7 +504,8 @@
         "INTERMEDIATE": "Intermediate",
         "ADVANCED": "Advanced",
         "ALL_LEVELS": "All levels"
-      }
+      },
+      "months": "{count, plural, one {# month} other {# months}}"
     }
   },
   "admin": {
@@ -732,5 +725,73 @@
       "create": "Add mentor",
       "saveFailed": "Could not save the mentor"
     }
+  },
+  "journey": {
+    "badge": "How it works",
+    "title1": "From application to",
+    "titleGreen": "portfolio",
+    "subtitle": "Four steps to skills and projects you can show an employer.",
+    "steps": [
+      {
+        "title": "Apply",
+        "desc": "Leave a request on the site, call us or message us on Instagram — you don't have to pick a programme yet."
+      },
+      {
+        "title": "Get to know us",
+        "desc": "A manager gets in touch, answers your questions and helps you choose a track that fits your goals."
+      },
+      {
+        "title": "Learn with a mentor",
+        "desc": "Group classes with a working developer — in person in Bishkek or online. Every bit of theory is followed by practice."
+      },
+      {
+        "title": "Portfolio",
+        "desc": "By graduation you have your own projects ready to show in an interview."
+      }
+    ],
+    "cta": "Leave a request"
+  },
+  "faq": {
+    "badge": "Questions & answers",
+    "title1": "Frequently asked",
+    "titleGreen": "questions",
+    "subtitle": "Didn't find your answer? Give us a call — we'll tell you more.",
+    "more": "Still have questions?",
+    "call": "Call us",
+    "write": "Message us on Instagram",
+    "items": [
+      {
+        "q": "Do I need programming experience?",
+        "a": "No. Python, JavaScript and Flutter start from zero. Frontend development is meant for people who already know the basics, and Vibe Coding suits any level."
+      },
+      {
+        "q": "How long does a course take?",
+        "a": "From 2 to 5 months, depending on the programme. Each course's length is shown on its card in the Courses section."
+      },
+      {
+        "q": "How much does it cost?",
+        "a": "The price depends on the programme and format. Call {phone} or leave a request — a manager will tell you the current prices and payment options."
+      },
+      {
+        "q": "Where are classes held? Can I study online?",
+        "a": "In-person classes take place at our two branches in Bishkek: Manas Ave 64/1 and Frunze St 278. There is an online format too — ask a manager for the schedule."
+      },
+      {
+        "q": "I don't know which course to choose. What should I do?",
+        "a": "Leave a request without picking a programme, or call us. We'll explain each track and help you choose. You're also welcome to visit a branch and meet the school in person."
+      },
+      {
+        "q": "Who teaches the classes?",
+        "a": "Working developers — Python, JavaScript, Frontend and Flutter specialists. You can meet them in the Teachers section."
+      },
+      {
+        "q": "What do I get at the end?",
+        "a": "A portfolio of projects built during the course, skills that IT employers look for, and support while you prepare to look for a job."
+      },
+      {
+        "q": "How soon will you contact me after I apply?",
+        "a": "Within 24 hours during working hours: Monday to Saturday, 9:00–18:00."
+      }
+    ]
   }
 }

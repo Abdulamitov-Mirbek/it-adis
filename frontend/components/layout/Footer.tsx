@@ -3,6 +3,8 @@
 import { useTranslations } from "next-intl";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { ITAdisLogo } from "@/components/ui/ITAdisLogo";
+import { Link } from "@/i18n/navigation";
+import { TECHNOLOGIES } from "@/lib/tech-data";
 import {
   BRANCH_2GIS_MAIN,
   BRANCH_2GIS_SECOND,
@@ -27,11 +29,39 @@ const SOCIAL_ICONS: { label: string; path: string; href?: string }[] = [
 export function Footer() {
   const t = useTranslations("footer");
 
-  const LINKS = {
-    Programs: t.raw("sections.Programs") as string[],
-    Company:  t.raw("sections.Company")  as string[],
-    Support:  t.raw("sections.Support")  as string[],
-  };
+  const tTech = useTranslations("tech");
+
+  // Every entry leads somewhere real. Programmes open their own page; the
+  // rest are sections of the home page, linked as "/#id" so they also work
+  // from a /tech/* page, where the footer is shown too. (The old columns
+  // listed Careers, Blog, Press and legal pages that did not exist, all
+  // pointing at "#".)
+  const anchor = (id: string) => ({ pathname: "/", hash: id });
+  const COLUMNS = [
+    {
+      title: t("headings.programs"),
+      links: TECHNOLOGIES.map((tech) => ({
+        label: tTech(`items.${tech.key}.name` as "items.python.name"),
+        href: `/tech/${tech.slug}`,
+      })),
+    },
+    {
+      title: t("headings.school"),
+      links: [
+        { label: t("links.about"),    href: anchor("about") },
+        { label: t("links.journey"),  href: anchor("how") },
+        { label: t("links.teachers"), href: anchor("teachers") },
+        { label: t("links.reviews"),  href: anchor("reviews") },
+      ],
+    },
+    {
+      title: t("headings.help"),
+      links: [
+        { label: t("links.faq"),     href: anchor("faq") },
+        { label: t("links.contact"), href: anchor("contact") },
+      ],
+    },
+  ];
 
   return (
     <footer className="relative bg-white border-t border-slate-200 overflow-hidden">
@@ -39,9 +69,9 @@ export function Footer() {
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[600px] h-[300px] rounded-full opacity-5 blur-3xl" style={{ background: "radial-gradient(circle, #22c55e, transparent)" }} aria-hidden="true" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 relative z-10">
-        <div className="grid md:grid-cols-2 lg:grid-cols-5 gap-10 mb-14">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-x-6 gap-y-10 mb-14">
           {/* Brand */}
-          <div className="lg:col-span-2 flex flex-col gap-5">
+          <div className="col-span-2 flex flex-col gap-5">
             {/* The full stacked lockup, tagline included — the footer is the
                 one place with the vertical room for it, and it matches the
                 mark people already know from the school's social profiles.
@@ -106,19 +136,19 @@ export function Footer() {
           </div>
 
           {/* Link columns */}
-          {Object.entries(LINKS).map(([section, items]) => (
-            <div key={section}>
-              <h4 className="font-semibold text-slate-900 text-sm mb-4">{section}</h4>
+          {COLUMNS.map((column) => (
+            <nav key={column.title} aria-label={column.title}>
+              <h4 className="font-semibold text-slate-900 text-sm mb-4">{column.title}</h4>
               <ul className="flex flex-col gap-2.5">
-                {items.map((item) => (
-                  <li key={item}>
-                    <a href="#" className="text-sm text-slate-500 hover:text-green-700 transition-colors duration-200 focus:outline-none focus:text-green-700">
-                      {item}
-                    </a>
+                {column.links.map((link) => (
+                  <li key={link.label}>
+                    <Link href={link.href} className="text-sm text-slate-500 hover:text-green-700 transition-colors duration-200 focus:outline-none focus:text-green-700">
+                      {link.label}
+                    </Link>
                   </li>
                 ))}
               </ul>
-            </div>
+            </nav>
           ))}
         </div>
 
