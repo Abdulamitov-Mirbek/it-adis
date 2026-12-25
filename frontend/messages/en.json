@@ -4,7 +4,6 @@
     "courses": "Courses",
     "about": "About",
     "teachers": "Teachers",
-    "reviews": "Reviews",
     "contact": "Contact",
     "apply": "Apply Now",
     "faq": "FAQ"
@@ -103,12 +102,6 @@
     "titleGreen": "Practitioners",
     "subtitle": "Not academics — working engineers. Every instructor brings years of production experience to every lesson."
   },
-  "reviews": {
-    "badge": "Student Stories",
-    "title1": "Real People,",
-    "titleGreen": "Real Results",
-    "subtitle": "Over 2,500 graduates. Their stories say more than we ever could."
-  },
   "contact": {
     "badge": "Get Started",
     "title1": "Begin Your",
@@ -175,7 +168,6 @@
       "about": "About us",
       "journey": "How it works",
       "teachers": "Teachers",
-      "reviews": "Reviews",
       "faq": "FAQ",
       "contact": "Contact"
     }

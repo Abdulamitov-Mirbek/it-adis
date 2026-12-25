@@ -22,7 +22,6 @@ export function Navbar() {
     { label: t("courses"),  href: "#courses" },
     { label: t("about"),    href: "#about" },
     { label: t("teachers"), href: "#teachers" },
-    { label: t("reviews"),  href: "#reviews" },
     { label: t("faq"),      href: "#faq" },
     { label: t("contact"),  href: "#contact" },
   ];

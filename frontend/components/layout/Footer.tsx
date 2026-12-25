@@ -51,7 +51,6 @@ export function Footer() {
         { label: t("links.about"),    href: anchor("about") },
         { label: t("links.journey"),  href: anchor("how") },
         { label: t("links.teachers"), href: anchor("teachers") },
-        { label: t("links.reviews"),  href: anchor("reviews") },
       ],
     },
     {
