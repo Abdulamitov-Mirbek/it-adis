@@ -17,7 +17,9 @@ export const APPLICATION_SCHEMA: Schema = {
   name: { type: "string", minLength: 2, maxLength: 100 },
   email: { type: "email" },
   phone: { type: "string", optional: true, maxLength: 30 },
-  program: { type: "string", minLength: 2, maxLength: 100 },
+  // Optional: a visitor may pick a course, type their own wish, or not know
+  // yet. The form must never be rejected over it.
+  program: { type: "string", optional: true, maxLength: 100 },
   message: { type: "string", optional: true, maxLength: 2000 },
 };
 
@@ -25,9 +27,12 @@ export interface ApplicationInput {
   name: string;
   email: string;
   phone?: string | null;
-  program: string;
+  program?: string | null;
   message?: string | null;
 }
+
+/** Stored when the visitor chose nothing; the column is NOT NULL. */
+export const PROGRAM_NOT_CHOSEN = "Не выбрано";
 
 export async function createApplication(input: ApplicationInput) {
   const now = nowIso();
@@ -38,7 +43,7 @@ export async function createApplication(input: ApplicationInput) {
         name: input.name,
         email: input.email,
         phone: input.phone ?? null,
-        program: input.program,
+        program: input.program?.trim() || PROGRAM_NOT_CHOSEN,
         message: input.message ?? null,
         status: "PENDING",
         createdAt: now,

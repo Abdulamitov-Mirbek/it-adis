@@ -76,6 +76,18 @@ export interface Teacher {
 
 const API_BASE_URL = '/api'; // Use Next.js API routes
 
+/**
+ * A failed /api call. Carries the HTTP status so the UI can pick a message a
+ * visitor understands; `message` keeps the raw response for the console only
+ * and must never be shown on the page.
+ */
+export class ApiError extends Error {
+  constructor(readonly status: number, body: string) {
+    super(`API Error: ${status} - ${body}`);
+    this.name = 'ApiError';
+  }
+}
+
 class API {
   private async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
     const url = `${API_BASE_URL}${endpoint}`;
@@ -91,7 +103,7 @@ class API {
 
     if (!response.ok) {
       const error = await response.text();
-      throw new Error(`API Error: ${response.status} - ${error}`);
+      throw new ApiError(response.status, error);
     }
 
     return response.json() as Promise<T>;

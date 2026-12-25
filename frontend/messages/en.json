@@ -134,7 +134,14 @@
       "message": "Message",
       "messagePh": "Tell us about your background and goals…",
       "submit": "Send Application",
-      "privacy": "By submitting, you agree to our Privacy Policy. No spam — ever."
+      "privacy": "By submitting, you agree to our Privacy Policy. No spam — ever.",
+      "errName": "Please enter your name (at least 2 characters).",
+      "errEmail": "Please enter a valid email address.",
+      "programOther": "Other — I'll write my own",
+      "programOtherPh": "e.g. Python for my 12-year-old",
+      "optional": "optional",
+      "errTooMany": "Too many applications from this device. Please try again later or call us: {phone}.",
+      "errGeneric": "We couldn't send your application. Please try again or call us: {phone}."
     },
     "success": {
       "title": "Message Received!",
