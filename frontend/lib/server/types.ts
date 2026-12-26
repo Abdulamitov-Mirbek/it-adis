@@ -27,6 +27,7 @@ export const TABLES = {
   reviews: "reviews",
   siteContent: "site_content",
   pageViews: "page_views",
+  branches: "branches",
 } as const;
 
 export interface Course {

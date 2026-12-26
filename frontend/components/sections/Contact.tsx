@@ -9,7 +9,9 @@ import { SparkleButton } from "@/components/ui/SparkleButton";
 import { cn } from "@/lib/utils";
 import { api, ApiError } from "@/lib/api";
 import { BranchMap } from "@/components/sections/BranchMap";
-import { BRANCH_2GIS_MAIN, CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF } from "@/lib/contact";
+import { branchMapUrl } from "@/lib/branches";
+import { useBranches } from "@/lib/useBranches";
+import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF } from "@/lib/contact";
 
 type Field = "name" | "email";
 
@@ -24,6 +26,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 export function Contact() {
   const t          = useTranslations("contact");
+  const branches   = useBranches();
   const sectionRef = useRef<HTMLElement>(null);
   const leftRef    = useRef<HTMLDivElement>(null);
   const rightRef   = useRef<HTMLDivElement>(null);
@@ -153,7 +156,16 @@ export function Contact() {
               {[
                 { Icon: Mail,   label: t("email"),   value: t("emailVal"),   sub: t("emailSub"),   href: `mailto:${CONTACT_EMAIL}` },
                 { Icon: Phone,  label: t("phone"),   value: t("phoneVal"),   sub: t("phoneSub"),   href: `tel:${CONTACT_PHONE_HREF}` },
-                { Icon: MapPin, label: t("address"), value: t("addressVal"), sub: t("addressSub"), href: BRANCH_2GIS_MAIN },
+                ...(branches.length > 0
+                  ? [{
+                      Icon: MapPin,
+                      label: t("address"),
+                      value: [...new Set(branches.map((branch) => branch.city))].join(", "),
+                      sub: branches.map((branch) => branch.address).join(" · "),
+                      // One branch opens its map; several, the list below.
+                      href: branches.length === 1 ? branchMapUrl(branches[0]) : "#branches",
+                    }]
+                  : []),
               ].map(({ Icon, label, value, sub, href }) => (
                 <a
                   key={label}
@@ -255,7 +267,7 @@ export function Contact() {
           </div>
         </div>
 
-        <BranchMap />
+        <BranchMap branches={branches} />
       </div>
     </section>
   );

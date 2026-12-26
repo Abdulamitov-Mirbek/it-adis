@@ -1,4 +1,6 @@
 // Public API client for frontend sections
+import type { Branch } from "./branches";
+
 export interface Course {
   id: string;
   slug: string;
@@ -130,6 +132,10 @@ class API {
 
   async getTeachers(): Promise<Teacher[]> {
     return this.request<Teacher[]>('/public/teachers');
+  }
+
+  async getBranches(): Promise<Branch[]> {
+    return this.request<Branch[]>('/public/branches');
   }
 
   async getSiteContent(): Promise<SiteContent> {

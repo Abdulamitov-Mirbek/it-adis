@@ -4,10 +4,10 @@ import { useTranslations } from "next-intl";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { ITAdisLogo } from "@/components/ui/ITAdisLogo";
 import { Link } from "@/i18n/navigation";
+import { branchMapUrl } from "@/lib/branches";
 import { TECHNOLOGIES } from "@/lib/tech-data";
+import { useBranches } from "@/lib/useBranches";
 import {
-  BRANCH_2GIS_MAIN,
-  BRANCH_2GIS_SECOND,
   CONTACT_EMAIL,
   CONTACT_PHONE,
   CONTACT_PHONE_HREF,
@@ -30,6 +30,7 @@ export function Footer() {
   const t = useTranslations("footer");
 
   const tTech = useTranslations("tech");
+  const branches = useBranches();
 
   // Every entry leads somewhere real. Programmes open their own page; the
   // rest are sections of the home page, linked as "/#id" so they also work
@@ -103,22 +104,16 @@ export function Footer() {
                   {CONTACT_PHONE}
                 </a>
               </li>
-              <li>
-                <a href={BRANCH_2GIS_MAIN} target="_blank" rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2.5 text-sm text-slate-600 hover:text-green-700 transition-colors focus:outline-none focus:text-green-700"
-                >
-                  <MapPin size={15} className="text-green-700 shrink-0" aria-hidden="true" />
-                  {t("branch1")}
-                </a>
-              </li>
-              <li>
-                <a href={BRANCH_2GIS_SECOND} target="_blank" rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2.5 text-sm text-slate-600 hover:text-green-700 transition-colors focus:outline-none focus:text-green-700"
-                >
-                  <MapPin size={15} className="text-green-700 shrink-0" aria-hidden="true" />
-                  {t("branch2")}
-                </a>
-              </li>
+              {branches.map((branch) => (
+                <li key={branch.id}>
+                  <a href={branchMapUrl(branch)} target="_blank" rel="noopener noreferrer"
+                    className="inline-flex items-start gap-2.5 text-sm text-slate-600 hover:text-green-700 transition-colors focus:outline-none focus:text-green-700"
+                  >
+                    <MapPin size={15} className="mt-0.5 text-green-700 shrink-0" aria-hidden="true" />
+                    {branch.city}, {branch.address}
+                  </a>
+                </li>
+              ))}
             </ul>
 
             <div className="flex gap-3">

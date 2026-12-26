@@ -114,8 +114,6 @@
     "phoneVal": "+996 558 553 177",
     "phoneSub": "Mon–Sat, 9am–6pm",
     "address": "Visit Us",
-    "addressVal": "Bishkek, Kyrgyzstan",
-    "addressSub": "Manas Ave 64/1 · Frunze St 278",
     "form": {
       "name": "Full Name",
       "namePh": "John Doe",
@@ -144,21 +142,15 @@
     },
     "map": {
       "title": "Find us on the map",
-      "subtitle": "Two branches in Bishkek — drop by any of them.",
+      "subtitle": "Come and see the school.",
       "open": "Open in 2GIS",
-      "directions": "Get directions",
-      "branch1": "Main campus",
-      "branch1Addr": "Manas Avenue 64/1",
-      "branch2": "Second branch",
-      "branch2Addr": "Frunze Street 278"
+      "directions": "Get directions"
     }
   },
   "footer": {
     "tagline": "Advanced Digital Innovation School — where technology education meets real-world impact.",
     "copyright": "All rights reserved.",
     "energy": "green energy",
-    "branch1": "Manas Ave 64/1, Bishkek",
-    "branch2": "Frunze St 278, Bishkek",
     "headings": {
       "programs": "Programmes",
       "school": "School",
@@ -510,7 +502,8 @@
       "signOut": "Sign out",
       "open": "Open navigation",
       "close": "Close navigation",
-      "teachers": "Teachers"
+      "teachers": "Teachers",
+      "branches": "Branches"
     },
     "session": {
       "checking": "Checking your session…",
@@ -543,6 +536,10 @@
       "teachers": {
         "title": "Teachers",
         "description": "Add, edit and remove the mentors shown on the website"
+      },
+      "branches": {
+        "title": "Branches",
+        "description": "Add, edit and remove the branches shown on the website"
       }
     },
     "stats": {
@@ -716,6 +713,57 @@
       "save": "Save changes",
       "create": "Add mentor",
       "saveFailed": "Could not save the mentor"
+    },
+    "branches": {
+      "title": "Branches",
+      "description": "Branches shown on the website, in display order",
+      "new": "New branch",
+      "emptyTitle": "No branches yet",
+      "emptyDescription": "Add the first branch — it appears on the website right away.",
+      "visible": "Visible",
+      "hidden": "Hidden",
+      "noMap": "No map",
+      "edit": "Edit",
+      "editAria": "Edit branch: {name}",
+      "deleteAria": "Delete branch: {name}",
+      "deleteConfirm": "Delete the branch “{name}”?\n\nThis cannot be undone. To hide it for a while, switch off “Visible on the website” instead.",
+      "deleteFailed": "Could not delete the branch",
+      "columns": {
+        "branch": "Branch",
+        "phone": "Phone",
+        "order": "Order",
+        "status": "Status",
+        "actions": "Actions"
+      }
+    },
+    "branchForm": {
+      "editTitle": "Edit branch",
+      "newTitle": "New branch",
+      "editDescription": "Changes appear on the public site immediately.",
+      "newDescription": "The branch appears on the map, in the contacts and in the footer.",
+      "close": "Close",
+      "city": "City",
+      "cityPlaceholder": "Osh",
+      "address": "Address",
+      "addressPlaceholder": "Lenin St 1",
+      "name": "Name",
+      "namePlaceholder": "Main campus",
+      "nameHint": "Optional. Without it the city is shown.",
+      "phone": "Branch phone",
+      "phoneHint": "Optional.",
+      "mapUrl": "2GIS link",
+      "mapUrlHint": "Optional. Open the branch in 2GIS → Share → copy the link.",
+      "coords": "Map coordinates",
+      "coordsHint": "For example: 42.880189, 74.588257. You can also paste a full 2GIS or Google Maps link. Without coordinates the branch is shown without a map.",
+      "coordsInvalid": "Could not read the coordinates. Enter them like this: 42.880189, 74.588257",
+      "urlInvalid": "The link must start with https://",
+      "order": "Display order",
+      "orderHint": "Lower numbers appear first on the website.",
+      "isActive": "Visible on the website",
+      "cancel": "Cancel",
+      "save": "Save changes",
+      "create": "Add branch",
+      "saveFailed": "Could not save the branch"
     }
   },
   "journey": {
@@ -734,7 +782,7 @@
       },
       {
         "title": "Learn with a mentor",
-        "desc": "Group classes with a working developer — in person in Bishkek or online. Every bit of theory is followed by practice."
+        "desc": "Group classes with a working developer — in person at a branch or online. Every bit of theory is followed by practice."
       },
       {
         "title": "Portfolio",
@@ -766,7 +814,7 @@
       },
       {
         "q": "Where are classes held? Can I study online?",
-        "a": "In-person classes take place at our two branches in Bishkek: Manas Ave 64/1 and Frunze St 278. There is an online format too — ask a manager for the schedule."
+        "a": "In-person classes take place at our branches — see the addresses and map in the Contact section. There is an online format too — ask a manager for the schedule."
       },
       {
         "q": "I don't know which course to choose. What should I do?",

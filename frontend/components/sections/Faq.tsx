@@ -10,7 +10,8 @@ const FAQ_COUNT = 8;
 /**
  * Questions people ask before they sign up, each answered from facts the site
  * already states: course levels and durations from the database, the two
- * branches, working hours, the 24-hour call back. Price is deliberately not
+ * branches (their addresses live in the admin, so no answer repeats them),
+ * working hours, the 24-hour call back. Price is deliberately not
  * quoted — it is sent to the phone instead, so the page never shows a number
  * the school has not confirmed.
  *

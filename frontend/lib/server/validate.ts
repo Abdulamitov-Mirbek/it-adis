@@ -23,6 +23,8 @@ export type Rule =
   | (Base & { type: "string"; minLength?: number; maxLength?: number })
   | (Base & { type: "email" })
   | (Base & { type: "int"; min?: number; max?: number })
+  | (Base & { type: "number"; min?: number; max?: number })
+  | (Base & { type: "httpUrl"; maxLength?: number })
   | (Base & { type: "boolean" })
   | (Base & { type: "stringArray" })
   | (Base & { type: "enum"; values: readonly string[] });
@@ -55,8 +57,23 @@ function check(field: string, rule: Rule, value: unknown): string | null {
     }
     case "email":
       return isEmail(value) ? null : `${field} must be an email`;
-    case "int": {
-      if (typeof value !== "number" || !Number.isInteger(value)) {
+    case "httpUrl": {
+      // The value becomes an href on the public site, so only http(s): a
+      // "javascript:" link must never get that far.
+      if (typeof value !== "string" || !/^https?:\/\//i.test(value) || !URL.canParse(value)) {
+        return `${field} must be a link starting with http:// or https://`;
+      }
+      if (rule.maxLength !== undefined && value.length > rule.maxLength) {
+        return `${field} must be shorter than or equal to ${rule.maxLength} characters`;
+      }
+      return null;
+    }
+    case "int":
+    case "number": {
+      if (typeof value !== "number" || !Number.isFinite(value)) {
+        return `${field} must be a number`;
+      }
+      if (rule.type === "int" && !Number.isInteger(value)) {
         return `${field} must be an integer number`;
       }
       if (rule.min !== undefined && value < rule.min) {

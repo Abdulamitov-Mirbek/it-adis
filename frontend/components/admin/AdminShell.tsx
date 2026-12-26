@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   LogOut,
   BookOpen,
+  MapPin,
   Menu,
   Users,
   X,
@@ -35,6 +36,7 @@ const NAV_ITEMS = [
   { href: "/admin/courses", key: "courses", icon: BookOpen, exact: false },
   { href: "/admin/applications", key: "applications", icon: ClipboardList, exact: false },
   { href: "/admin/teachers", key: "teachers", icon: Users, exact: false },
+  { href: "/admin/branches", key: "branches", icon: MapPin, exact: false },
 ] as const;
 
 function initialsOf(name: string): string {
