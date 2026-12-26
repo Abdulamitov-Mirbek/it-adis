@@ -1,10 +1,12 @@
 import { NextRequest } from "next/server";
-import { proxyToBackend } from "@/lib/server/backend";
+import { requireAdmin } from "@/lib/server/auth";
+import { getAnalytics, parseDays } from "@/lib/server/content";
+import { handle } from "@/lib/server/http";
 
+/** Traffic summary. `?days=` (1–365, default 30). */
 export async function GET(req: NextRequest) {
-  return proxyToBackend(req, {
-    path: "/admin/analytics",
-    requireAuth: true,
-    forwardQuery: true,
+  return handle("GET /api/admin/analytics", async () => {
+    await requireAdmin(req);
+    return getAnalytics(parseDays(req.nextUrl.searchParams.get("days")));
   });
 }

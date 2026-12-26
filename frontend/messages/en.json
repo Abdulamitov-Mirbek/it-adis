@@ -4,9 +4,9 @@
     "courses": "Courses",
     "about": "About",
     "teachers": "Teachers",
-    "reviews": "Reviews",
     "contact": "Contact",
-    "apply": "Apply Now"
+    "apply": "Apply Now",
+    "faq": "FAQ"
   },
   "hero": {
     "title1": "Your Future",
@@ -102,26 +102,18 @@
     "titleGreen": "Practitioners",
     "subtitle": "Not academics — working engineers. Every instructor brings years of production experience to every lesson."
   },
-  "reviews": {
-    "badge": "Student Stories",
-    "title1": "Real People,",
-    "titleGreen": "Real Results",
-    "subtitle": "Over 2,500 graduates. Their stories say more than we ever could."
-  },
   "contact": {
     "badge": "Get Started",
     "title1": "Begin Your",
     "titleGreen": "Journey Today",
     "subtitle": "Drop us a message and our team will get back to you within 24 hours.",
     "email": "Email Us",
-    "emailVal": "mmrek07@gmail.com",
+    "emailVal": "info@itadis.kg",
     "emailSub": "Response within 24 hours",
     "phone": "Call Us",
     "phoneVal": "+996 558 553 177",
     "phoneSub": "Mon–Sat, 9am–6pm",
     "address": "Visit Us",
-    "addressVal": "Bishkek, Kyrgyzstan",
-    "addressSub": "Manas Ave 64/1 · Frunze St 278",
     "form": {
       "name": "Full Name",
       "namePh": "John Doe",
@@ -129,12 +121,25 @@
       "emailPh": "you@example.com",
       "phone": "Phone",
       "phonePh": "+996 700 000 000",
+      "age": "Age",
+      "agePh": "e.g. 16",
+      "city": "Which city are you from?",
+      "cityPh": "e.g. Osh",
+      "errAge": "Enter an age from {min} to {max}.",
+      "errCity": "Please enter your city.",
       "program": "Program of Interest",
       "programPh": "Select a program…",
       "message": "Message",
       "messagePh": "Tell us about your background and goals…",
       "submit": "Send Application",
-      "privacy": "By submitting, you agree to our Privacy Policy. No spam — ever."
+      "privacy": "By submitting, you agree to our Privacy Policy. No spam — ever.",
+      "errName": "Please enter your name (at least 2 characters).",
+      "errEmail": "Please enter a valid email address.",
+      "programOther": "Other — I'll write my own",
+      "programOtherPh": "e.g. Python for my 12-year-old",
+      "optional": "optional",
+      "errTooMany": "Too many applications from this device. Please try again later or call us: {phone}.",
+      "errGeneric": "We couldn't send your application. Please try again or call us: {phone}."
     },
     "success": {
       "title": "Message Received!",
@@ -143,42 +148,26 @@
     },
     "map": {
       "title": "Find us on the map",
-      "subtitle": "Two branches in Bishkek — drop by any of them.",
+      "subtitle": "Come and see the school.",
       "open": "Open in 2GIS",
-      "directions": "Get directions",
-      "branch1": "Main campus",
-      "branch1Addr": "Manas Avenue 64/1",
-      "branch2": "Second branch",
-      "branch2Addr": "Frunze Street 278"
+      "directions": "Get directions"
     }
   },
   "footer": {
     "tagline": "Advanced Digital Innovation School — where technology education meets real-world impact.",
     "copyright": "All rights reserved.",
     "energy": "green energy",
-    "branch1": "Manas Ave 64/1, Bishkek",
-    "branch2": "Frunze St 278, Bishkek",
-    "sections": {
-      "Programs": [
-        "Python",
-        "JavaScript",
-        "Frontend",
-        "Flutter",
-        "Vibe Coding"
-      ],
-      "Company": [
-        "About Us",
-        "Our Team",
-        "Careers",
-        "Blog",
-        "Press"
-      ],
-      "Support": [
-        "FAQ",
-        "Contact",
-        "Privacy Policy",
-        "Terms of Service"
-      ]
+    "headings": {
+      "programs": "Programmes",
+      "school": "School",
+      "help": "Help"
+    },
+    "links": {
+      "about": "About us",
+      "journey": "How it works",
+      "teachers": "Teachers",
+      "faq": "FAQ",
+      "contact": "Contact"
     }
   },
   "tech": {
@@ -505,7 +494,8 @@
         "INTERMEDIATE": "Intermediate",
         "ADVANCED": "Advanced",
         "ALL_LEVELS": "All levels"
-      }
+      },
+      "months": "{count, plural, one {# month} other {# months}}"
     }
   },
   "admin": {
@@ -518,7 +508,8 @@
       "signOut": "Sign out",
       "open": "Open navigation",
       "close": "Close navigation",
-      "teachers": "Teachers"
+      "teachers": "Teachers",
+      "branches": "Branches"
     },
     "session": {
       "checking": "Checking your session…",
@@ -528,7 +519,7 @@
       "heading": "IT ADIS Administration",
       "subheading": "Sign in to manage courses and applications",
       "email": "Email address",
-      "emailPlaceholder": "you@itadis.edu",
+      "emailPlaceholder": "you@itadis.kg",
       "password": "Password",
       "submit": "Sign in",
       "submitting": "Signing in…",
@@ -551,6 +542,10 @@
       "teachers": {
         "title": "Teachers",
         "description": "Add, edit and remove the mentors shown on the website"
+      },
+      "branches": {
+        "title": "Branches",
+        "description": "Add, edit and remove the branches shown on the website"
       }
     },
     "stats": {
@@ -576,6 +571,7 @@
       "filterAria": "Filter by status",
       "allStatuses": "All statuses",
       "statusFor": "Status for {name}",
+      "age": "{age, plural, one {# year old} other {# years old}}",
       "saveFailed": "Could not save the change",
       "emptyFilteredTitle": "No applications with that status",
       "emptyFilteredDescription": "Try clearing the filter to see everything that has come in.",
@@ -661,7 +657,7 @@
     "states": {
       "cannotReach": "Cannot reach the server",
       "wentWrong": "Something went wrong",
-      "backendHint": "If this persists, check that BACKEND_API_URL is set correctly in the deployment settings.",
+      "backendHint": "If this persists, check that SUPABASE_URL and SUPABASE_SECRET_KEY are set correctly in the deployment settings and that the Supabase project is not paused.",
       "tryAgain": "Try again"
     },
     "pagination": {
@@ -699,11 +695,11 @@
       "newDescription": "The mentor appears on the website as soon as they are visible.",
       "close": "Close",
       "photo": "Photo",
-      "photoHint": "JPEG, PNG or WebP, up to 5 MB. Without one the card shows initials.",
+      "photoHint": "JPEG, PNG or WebP, up to 4 MB. Without one the card shows initials.",
       "photoUpload": "Upload photo",
       "photoReplace": "Replace photo",
       "photoRemove": "Remove",
-      "photoTooLarge": "That image is larger than 5 MB. Choose a smaller one.",
+      "photoTooLarge": "That image is larger than 4 MB. Choose a smaller one.",
       "photoFailed": "Could not upload the photo",
       "name": "Name",
       "namePlaceholder": "Bayastan",
@@ -724,6 +720,125 @@
       "save": "Save changes",
       "create": "Add mentor",
       "saveFailed": "Could not save the mentor"
+    },
+    "branches": {
+      "title": "Branches",
+      "description": "Branches shown on the website, in display order",
+      "new": "New branch",
+      "emptyTitle": "No branches yet",
+      "emptyDescription": "Add the first branch — it appears on the website right away.",
+      "visible": "Visible",
+      "hidden": "Hidden",
+      "noMap": "No map",
+      "edit": "Edit",
+      "editAria": "Edit branch: {name}",
+      "deleteAria": "Delete branch: {name}",
+      "deleteConfirm": "Delete the branch “{name}”?\n\nThis cannot be undone. To hide it for a while, switch off “Visible on the website” instead.",
+      "deleteFailed": "Could not delete the branch",
+      "columns": {
+        "branch": "Branch",
+        "phone": "Phone",
+        "order": "Order",
+        "status": "Status",
+        "actions": "Actions"
+      }
+    },
+    "branchForm": {
+      "editTitle": "Edit branch",
+      "newTitle": "New branch",
+      "editDescription": "Changes appear on the public site immediately.",
+      "newDescription": "The branch appears on the map, in the contacts and in the footer.",
+      "close": "Close",
+      "city": "City",
+      "cityPlaceholder": "Osh",
+      "address": "Address",
+      "addressPlaceholder": "Lenin St 1",
+      "name": "Name",
+      "namePlaceholder": "Main campus",
+      "nameHint": "Optional. Without it the city is shown.",
+      "phone": "Branch phone",
+      "phoneHint": "Optional.",
+      "mapUrl": "2GIS link",
+      "mapUrlHint": "Optional. Open the branch in 2GIS → Share → copy the link.",
+      "coords": "Map coordinates",
+      "coordsHint": "For example: 42.880189, 74.588257. You can also paste a full 2GIS or Google Maps link. Without coordinates the branch is shown without a map.",
+      "coordsInvalid": "Could not read the coordinates. Enter them like this: 42.880189, 74.588257",
+      "urlInvalid": "The link must start with https://",
+      "order": "Display order",
+      "orderHint": "Lower numbers appear first on the website.",
+      "isActive": "Visible on the website",
+      "cancel": "Cancel",
+      "save": "Save changes",
+      "create": "Add branch",
+      "saveFailed": "Could not save the branch"
     }
+  },
+  "journey": {
+    "badge": "How it works",
+    "title1": "From application to",
+    "titleGreen": "portfolio",
+    "subtitle": "Four steps to skills and projects you can show an employer.",
+    "steps": [
+      {
+        "title": "Apply",
+        "desc": "Leave a request on the site, call us or message us on Instagram — you don't have to pick a programme yet."
+      },
+      {
+        "title": "Get to know us",
+        "desc": "A manager gets in touch, answers your questions and helps you choose a track that fits your goals."
+      },
+      {
+        "title": "Learn with a mentor",
+        "desc": "Group classes with a working developer — in person at a branch or online. Every bit of theory is followed by practice."
+      },
+      {
+        "title": "Portfolio",
+        "desc": "By graduation you have your own projects ready to show in an interview."
+      }
+    ],
+    "cta": "Leave a request"
+  },
+  "faq": {
+    "badge": "Questions & answers",
+    "title1": "Frequently asked",
+    "titleGreen": "questions",
+    "subtitle": "Didn't find your answer? Give us a call — we'll tell you more.",
+    "more": "Still have questions?",
+    "call": "Call us",
+    "write": "Message us on Instagram",
+    "items": [
+      {
+        "q": "Do I need programming experience?",
+        "a": "No. Python, JavaScript and Flutter start from zero. Frontend development is meant for people who already know the basics, and Vibe Coding suits any level."
+      },
+      {
+        "q": "How long does a course take?",
+        "a": "From 2 to 5 months, depending on the programme. Each course's length is shown on its card in the Courses section."
+      },
+      {
+        "q": "How much does it cost?",
+        "a": "The price depends on the programme and format. Call {phone} or leave a request — a manager will tell you the current prices and payment options."
+      },
+      {
+        "q": "Where are classes held? Can I study online?",
+        "a": "In-person classes take place at our branches — see the addresses and map in the Contact section. There is an online format too — ask a manager for the schedule."
+      },
+      {
+        "q": "I don't know which course to choose. What should I do?",
+        "a": "Leave a request without picking a programme, or call us. We'll explain each track and help you choose. You're also welcome to visit a branch and meet the school in person."
+      },
+      {
+        "q": "Who teaches the classes?",
+        "a": "Working developers — Python, JavaScript, Frontend and Flutter specialists. You can meet them in the Teachers section."
+      },
+      {
+        "q": "What do I get at the end?",
+        "a": "A portfolio of projects built during the course, skills that IT employers look for, and support while you prepare to look for a job."
+      },
+      {
+        "q": "How soon will you contact me after I apply?",
+        "a": "Within 24 hours during working hours: Monday to Saturday, 9:00–18:00."
+      }
+    ]
   }
 }

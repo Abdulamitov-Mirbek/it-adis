@@ -45,7 +45,9 @@ const nextConfig: NextConfig = {
   // modules actually reached and copies just those, turning a ~1.2 GB image
   // (full node_modules) into roughly 200 MB. Harmless outside Docker — it only
   // adds .next/standalone alongside the normal build output.
-  output: "standalone",
+  // Vercel builds its own output and fails looking for files the standalone
+  // build moves, so this is only for Docker builds.
+  output: process.env.VERCEL ? undefined : "standalone",
 
   // Next advertises its presence by default; there is no reason to tell an
   // attacker which framework and version to look up advisories for.

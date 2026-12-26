@@ -6,17 +6,13 @@
  * mailto:/tel: hrefs and map links belong here — they must never differ
  * between languages.
  */
-export const CONTACT_EMAIL = "mmrek07@gmail.com";
+export const CONTACT_EMAIL = "info@itadis.kg";
 
 /** Human-readable phone number. */
 export const CONTACT_PHONE = "+996 558 553 177";
 
 /** Same number without spaces, for tel: links. */
 export const CONTACT_PHONE_HREF = "+996558553177";
-
-/** 2GIS place links for the two Bishkek campuses. */
-export const BRANCH_2GIS_MAIN = "https://go.2gis.com/mo1pG";
-export const BRANCH_2GIS_SECOND = "https://go.2gis.com/dwDxu";
 
 /** Social profiles. Only the ones that actually exist are listed. */
 export const SOCIAL_INSTAGRAM = "https://www.instagram.com/it.adis/";

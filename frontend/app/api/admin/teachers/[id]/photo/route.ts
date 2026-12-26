@@ -1,90 +1,48 @@
-import { NextRequest, NextResponse } from "next/server";
-import { BACKEND_URL, apiError } from "@/lib/server/backend";
+import { NextRequest } from "next/server";
+import { requireAdmin } from "@/lib/server/auth";
+import { MAX_PHOTO_BYTES, uploadTeacherPhoto } from "@/lib/server/content";
+import { badRequest, handle } from "@/lib/server/http";
 
 /**
- * Teacher photo upload.
+ * Teacher photo upload: multipart/form-data with the image under `file`.
+ * Multipart rather than a base64 JSON field, which would inflate the image by a
+ * third and blow through the JSON body cap.
  *
- * Does not use proxyToBackend: that helper reads the body with req.json() and
- * forces an application/json content type, which destroys a multipart upload.
- * Here the raw body is forwarded untouched along with the original
- * Content-Type, so multer on the backend still sees an intact boundary.
+ * The 4 MB photo limit sits under Vercel's 4.5 MB request-body ceiling, with
+ * room for the multipart envelope around the file.
  */
-
-/** Uploads are slower than JSON calls, so this gets more room than the 10s default. */
-const TIMEOUT_MS = 30_000;
-
-/** Matches the backend's own cap; rejected here so the file is never buffered. */
-const MAX_BYTES = 5 * 1024 * 1024;
-
 export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
+  return handle("POST /api/admin/teachers/:id/photo", async () => {
+    await requireAdmin(req);
 
-  const auth = req.headers.get("authorization");
-  if (!auth) {
-    return apiError("UNAUTHORIZED", "Authorization header required", 401);
-  }
+    const contentType = req.headers.get("content-type");
+    if (!contentType?.includes("multipart/form-data")) {
+      throw badRequest("Expected a multipart/form-data upload");
+    }
 
-  const contentType = req.headers.get("content-type");
-  if (!contentType?.includes("multipart/form-data")) {
-    return apiError("BAD_REQUEST", "Expected a multipart/form-data upload", 400);
-  }
+    // Rejected on the declared size so an oversized upload is never buffered.
+    const declaredLength = Number(req.headers.get("content-length") ?? 0);
+    // The multipart envelope adds a few hundred bytes around the file itself.
+    if (declaredLength > MAX_PHOTO_BYTES + 64 * 1024) {
+      throw badRequest("Image must be 4 MB or smaller");
+    }
 
-  const declaredLength = Number(req.headers.get("content-length") ?? 0);
-  if (declaredLength > MAX_BYTES) {
-    return apiError("BAD_REQUEST", "Image must be 5 MB or smaller", 400);
-  }
+    let form: FormData;
+    try {
+      form = await req.formData();
+    } catch {
+      throw badRequest("Could not read the upload. Try again.");
+    }
 
-  const body = await req.arrayBuffer();
-  if (body.byteLength > MAX_BYTES) {
-    return apiError("BAD_REQUEST", "Image must be 5 MB or smaller", 400);
-  }
+    const file = form.get("file");
+    if (!(file instanceof File)) {
+      throw badRequest("No file was uploaded under the field 'file'.");
+    }
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
-
-  let response: Response;
-  try {
-    response = await fetch(
-      `${BACKEND_URL}/teachers/${encodeURIComponent(id)}/photo`,
-      {
-        method: "POST",
-        headers: { Authorization: auth, "Content-Type": contentType },
-        body,
-        signal: controller.signal,
-      }
-    );
-  } catch (error) {
-    return apiError(
-      error instanceof Error && error.name === "AbortError"
-        ? "BACKEND_TIMEOUT"
-        : "BACKEND_UNREACHABLE",
-      "The upload could not reach the server. Try again.",
-      502
-    );
-  } finally {
-    clearTimeout(timeout);
-  }
-
-  const text = await response.text();
-  let data: unknown = null;
-  try {
-    data = text ? JSON.parse(text) : null;
-  } catch {
-    data = null;
-  }
-
-  if (!response.ok) {
-    const nestMessage = (data as { message?: string | string[] } | null)?.message;
-    return apiError(
-      response.status === 401 ? "UNAUTHORIZED" : "BACKEND_ERROR",
-      (Array.isArray(nestMessage) ? nestMessage.join(", ") : nestMessage) ??
-        `Upload failed (HTTP ${response.status})`,
-      response.status
-    );
-  }
-
-  return NextResponse.json(data);
+    return uploadTeacherPhoto(id, file);
+  });
 }

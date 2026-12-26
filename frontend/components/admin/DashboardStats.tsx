@@ -31,17 +31,17 @@ function StatCard({
   accent: string;
 }) {
   return (
-    <Card className="p-5">
-      <div className="flex items-start justify-between gap-3">
+    <Card className="p-4 sm:p-5">
+      <div className="flex items-start justify-between gap-2 sm:gap-3">
         <div className="min-w-0">
-          <p className="text-[13px] font-medium text-slate-500">{label}</p>
-          <p className="mt-2 font-display text-3xl font-bold text-slate-900 tabular-nums tracking-tight">
+          <p className="text-[13px] font-medium text-slate-500 leading-snug">{label}</p>
+          <p className="mt-2 font-display text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums tracking-tight">
             {value}
           </p>
           {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
         </div>
         <span
-          className={cn("grid place-items-center w-9 h-9 rounded-lg shrink-0", accent)}
+          className={cn("hidden min-[400px]:grid place-items-center w-9 h-9 rounded-lg shrink-0", accent)}
           aria-hidden="true"
         >
           <Icon size={17} />
@@ -53,7 +53,7 @@ function StatCard({
 
 function StatSkeleton() {
   return (
-    <Card className="p-5">
+    <Card className="p-4 sm:p-5">
       <Skeleton className="h-3 w-24" />
       <Skeleton className="h-7 w-16 mt-3" />
       <Skeleton className="h-3 w-20 mt-2" />
@@ -69,7 +69,7 @@ export function DashboardStats() {
 
   if (isLoading) {
     return (
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         {Array.from({ length: 4 }).map((_, index) => (
           <StatSkeleton key={index} />
         ))}
@@ -90,7 +90,7 @@ export function DashboardStats() {
   const pending = data.applicationsByStatus?.pending ?? 0;
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
       <StatCard
         label={t("totalApplications")}
         value={data.totalApplications}

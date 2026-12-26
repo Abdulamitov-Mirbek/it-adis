@@ -63,7 +63,7 @@ function toFormState(teacher: Teacher): FormState {
   };
 }
 
-const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+const MAX_PHOTO_BYTES = 4 * 1024 * 1024;
 
 export function TeacherFormDialog({
   open,
@@ -192,12 +192,16 @@ export function TeacherFormDialog({
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm" />
         <Dialog.Content
-          className="fixed z-50 left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2
-                     w-[calc(100vw-2rem)] max-w-2xl max-h-[calc(100vh-3rem)] overflow-y-auto
-                     bg-dark-card rounded-2xl border border-dark-border shadow-2xl"
+          // Phones get the whole screen (a centred box with a 1rem margin
+          // left a cramped form whose buttons sat under the keyboard); from
+          // `sm` up it is the centred dialog it always was.
+          className="fixed z-50 inset-0 overflow-y-auto overscroll-contain bg-dark-card shadow-2xl
+                     sm:inset-auto sm:left-1/2 sm:top-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2
+                     sm:w-[calc(100vw-2rem)] sm:max-w-2xl sm:max-h-[calc(100dvh-3rem)]
+                     sm:rounded-2xl sm:border sm:border-dark-border"
         >
-          <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-dark-border sticky top-0 bg-dark-card rounded-t-2xl z-10">
-            <div>
+          <div className="flex items-start justify-between gap-4 px-4 sm:px-6 py-3 sm:py-4 pt-[max(0.75rem,env(safe-area-inset-top))] sm:pt-4 border-b border-dark-border sticky top-0 bg-dark-card sm:rounded-t-2xl z-10">
+            <div className="min-w-0">
               <Dialog.Title className="font-display text-base font-semibold text-slate-900">
                 {isEdit ? t("editTitle") : t("newTitle")}
               </Dialog.Title>
@@ -208,7 +212,7 @@ export function TeacherFormDialog({
             <Dialog.Close asChild>
               <button
                 type="button"
-                className="grid place-items-center w-8 h-8 rounded-lg text-slate-500 hover:bg-slate-50 hover:text-slate-900 transition-colors"
+                className="grid place-items-center w-10 h-10 sm:w-8 sm:h-8 -mr-2 sm:mr-0 shrink-0 rounded-lg text-slate-500 hover:bg-slate-50 hover:text-slate-900 transition-colors"
                 aria-label={t("close")}
               >
                 <X size={16} />
@@ -216,11 +220,11 @@ export function TeacherFormDialog({
             </Dialog.Close>
           </div>
 
-          <form onSubmit={handleSubmit} className="px-6 py-5 space-y-5">
+          <form onSubmit={handleSubmit} className="px-4 sm:px-6 pt-5 space-y-5">
             {/* Photo */}
-            <div className="flex items-center gap-4">
+            <div className="flex items-start sm:items-center gap-4">
               <div
-                className={`relative w-20 h-20 rounded-2xl overflow-hidden shrink-0 grid place-items-center font-display text-2xl font-bold text-slate-900 shadow-lg bg-gradient-to-br ${form.color}`}
+                className={`relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl overflow-hidden shrink-0 grid place-items-center font-display text-2xl font-bold text-slate-900 shadow-lg bg-gradient-to-br ${form.color}`}
               >
                 {shownPhoto ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -237,7 +241,7 @@ export function TeacherFormDialog({
               <div className="min-w-0">
                 <p className="text-[13px] font-medium text-slate-900">{t("photo")}</p>
                 <p className="text-xs text-slate-500 mt-0.5 mb-2">{t("photoHint")}</p>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <input
                     ref={fileInputRef}
                     type="file"
@@ -356,12 +360,12 @@ export function TeacherFormDialog({
               </Field>
             </div>
 
-            <label className="flex items-center gap-2 text-[13px] text-slate-600 cursor-pointer">
+            <label className="flex items-center gap-2 min-h-10 sm:min-h-0 text-[13px] text-slate-600 cursor-pointer">
               <input
                 type="checkbox"
                 checked={form.isActive}
                 onChange={(event) => set("isActive", event.target.checked)}
-                className="w-4 h-4 rounded border-slate-200 bg-slate-50 text-green-700 focus:ring-green-600/30"
+                className="w-5 h-5 sm:w-4 sm:h-4 rounded border-slate-200 bg-slate-50 text-green-700 focus:ring-green-600/30"
               />
               {t("isActive")}
             </label>
@@ -375,13 +379,15 @@ export function TeacherFormDialog({
               </p>
             )}
 
-            <div className="flex justify-end gap-2 border-t border-dark-border -mx-6 px-6 pt-4">
+            {/* Pinned to the bottom of the scroll box, so Save stays in reach
+                however long the form is. */}
+            <div className="sticky bottom-0 z-10 flex justify-end gap-2 bg-dark-card border-t border-dark-border -mx-4 sm:-mx-6 px-4 sm:px-6 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:pb-5">
               <Dialog.Close asChild>
-                <Button type="button" variant="secondary">
+                <Button type="button" variant="secondary" className="flex-1 sm:flex-none">
                   {t("cancel")}
                 </Button>
               </Dialog.Close>
-              <Button type="submit" variant="primary" loading={saving}>
+              <Button type="submit" variant="primary" loading={saving} className="flex-1 sm:flex-none">
                 {isEdit ? t("save") : t("create")}
               </Button>
             </div>

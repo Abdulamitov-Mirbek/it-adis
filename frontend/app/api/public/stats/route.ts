@@ -1,7 +1,9 @@
-import { NextRequest } from "next/server";
-import { proxyToBackend } from "@/lib/server/backend";
+import { getPublicStats } from "@/lib/server/content";
 import { FALLBACK_STATS } from "@/lib/server/fallback-data";
+import { handle } from "@/lib/server/http";
 
-export async function GET(req: NextRequest) {
-  return proxyToBackend(req, { path: "/public/stats", fallback: () => FALLBACK_STATS });
+export const dynamic = "force-dynamic";
+
+export async function GET() {
+  return handle("GET /api/public/stats", getPublicStats, () => FALLBACK_STATS);
 }

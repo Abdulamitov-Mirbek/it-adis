@@ -7,6 +7,7 @@ import { Link } from "@/i18n/navigation";
 import { TECHNOLOGIES, type TechDef } from "@/lib/tech-data";
 import { TechIcon } from "@/components/ui/TechLinks";
 import { api, type Course } from "@/lib/api";
+import { parseMonths } from "@/lib/duration";
 
 /**
  * The technologies, as cards that link to their own page.
@@ -39,6 +40,8 @@ function TechCard({ entry }: { entry: TechEntry }) {
       ? t(`stack.levels.${course.level}`)
       : course.level
     : null;
+
+  const months = course ? parseMonths(course.duration) : null;
 
   return (
     <Link
@@ -78,7 +81,7 @@ function TechCard({ entry }: { entry: TechEntry }) {
           <>
             <span className="inline-flex items-center gap-1.5">
               <Clock size={13} aria-hidden="true" />
-              {course.duration}
+              {months ? t("stack.months", { count: months }) : course.duration}
             </span>
             {levelLabel && (
               <span className="inline-flex items-center gap-1.5">

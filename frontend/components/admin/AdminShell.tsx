@@ -7,8 +7,10 @@ import {
   LayoutDashboard,
   LogOut,
   BookOpen,
+  MapPin,
   Menu,
   Users,
+  X,
 } from "lucide-react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { cn } from "@/lib/utils";
@@ -34,6 +36,7 @@ const NAV_ITEMS = [
   { href: "/admin/courses", key: "courses", icon: BookOpen, exact: false },
   { href: "/admin/applications", key: "applications", icon: ClipboardList, exact: false },
   { href: "/admin/teachers", key: "teachers", icon: Users, exact: false },
+  { href: "/admin/branches", key: "branches", icon: MapPin, exact: false },
 ] as const;
 
 function initialsOf(name: string): string {
@@ -60,7 +63,8 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
             onClick={onNavigate}
             aria-current={isActive ? "page" : undefined}
             className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              // Taller rows below lg, where this list lives in the touch drawer.
+              "flex items-center gap-3 rounded-lg px-3 py-3 lg:py-2 text-sm font-medium transition-colors",
               "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600",
               isActive
                 ? "bg-green-50 text-green-700 shadow-[inset_2px_0_0_0_var(--color-green-400)]"
@@ -80,7 +84,7 @@ function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-function Brand() {
+function Brand({ children }: { children?: React.ReactNode }) {
   const t = useTranslations("admin");
 
   return (
@@ -96,6 +100,7 @@ function Brand() {
           {t("brandSubtitle")}
         </span>
       </span>
+      {children}
     </div>
   );
 }
@@ -115,6 +120,22 @@ export function AdminShell({
   const router = useRouter();
   const t = useTranslations("admin");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  // While the drawer is open: Escape closes it, and the page underneath does
+  // not scroll when the operator swipes inside the menu.
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileNavOpen(false);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [mobileNavOpen]);
 
   useEffect(() => {
     // Wait for the provider to finish reading storage. Redirecting before that
@@ -155,35 +176,82 @@ export function AdminShell({
         </div>
       </aside>
 
-      {/* Mobile drawer */}
-      {mobileNavOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 flex">
-          <div
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-            onClick={() => setMobileNavOpen(false)}
-            aria-hidden="true"
-          />
-          <aside className="relative flex w-64 flex-col bg-dark-card border-r border-dark-border">
-            <Brand />
+      {/* Mobile drawer. Always mounted so it can slide in and out; `inert`
+          keeps the closed drawer out of the tab order and screen readers. */}
+      <div
+        className={cn(
+          "lg:hidden fixed inset-0 z-50",
+          mobileNavOpen ? "pointer-events-auto" : "pointer-events-none"
+        )}
+        inert={!mobileNavOpen}
+      >
+        <div
+          className={cn(
+            "absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-200",
+            mobileNavOpen ? "opacity-100" : "opacity-0"
+          )}
+          onClick={() => setMobileNavOpen(false)}
+          aria-hidden="true"
+        />
+        <aside
+          id="admin-mobile-nav"
+          className={cn(
+            "relative flex h-full w-72 max-w-[85vw] flex-col bg-dark-card border-r border-dark-border",
+            "transition-transform duration-200 ease-out",
+            // The shadow only while open: a parked drawer would otherwise
+            // cast it onto the left edge of the page.
+            mobileNavOpen ? "translate-x-0 shadow-2xl" : "-translate-x-full"
+          )}
+        >
+          <Brand>
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(false)}
+              className="ml-auto grid place-items-center w-10 h-10 -mr-2 rounded-lg text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+              aria-label={t("nav.close")}
+            >
+              <X size={18} aria-hidden="true" />
+            </button>
+          </Brand>
+          <div className="flex-1 overflow-y-auto">
             <SidebarNav onNavigate={() => setMobileNavOpen(false)} />
-            <div className="p-3 border-t border-dark-border">
-              <Button variant="ghost" size="sm" onClick={logout} className="w-full justify-start">
-                <LogOut size={16} aria-hidden="true" />
-                {t("nav.signOut")}
-              </Button>
+          </div>
+          <div className="p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-dark-border space-y-2">
+            {/* The header has no room for the operator's name on a phone, so
+                the drawer carries it. */}
+            <div className="flex items-center gap-2.5 px-2 py-1">
+              <span
+                className="grid place-items-center w-8 h-8 rounded-full bg-green-100 text-green-700 text-xs font-semibold ring-1 ring-green-600/30 shrink-0"
+                aria-hidden="true"
+              >
+                {initialsOf(user.name)}
+              </span>
+              <span className="min-w-0">
+                <span className="block text-[13px] font-medium text-slate-900 leading-tight truncate">
+                  {user.name}
+                </span>
+                <span className="block text-[11px] text-slate-500 leading-tight truncate">
+                  {user.email}
+                </span>
+              </span>
             </div>
-          </aside>
-        </div>
-      )}
+            <Button variant="ghost" onClick={logout} className="w-full justify-start">
+              <LogOut size={16} aria-hidden="true" />
+              {t("nav.signOut")}
+            </Button>
+          </div>
+        </aside>
+      </div>
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-40 flex items-center gap-3 h-16 px-4 sm:px-6 bg-dark/85 backdrop-blur-xl border-b border-dark-border">
+        <header className="sticky top-0 z-40 flex items-center gap-2 sm:gap-3 h-16 px-3 sm:px-6 bg-dark/85 backdrop-blur-xl border-b border-dark-border">
           <button
             type="button"
             onClick={() => setMobileNavOpen((open) => !open)}
-            className="lg:hidden grid place-items-center w-9 h-9 -ml-1 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+            className="lg:hidden grid place-items-center w-10 h-10 shrink-0 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900"
             aria-label={mobileNavOpen ? t("nav.close") : t("nav.open")}
             aria-expanded={mobileNavOpen}
+            aria-controls="admin-mobile-nav"
           >
             <Menu size={18} aria-hidden="true" />
           </button>
@@ -219,7 +287,7 @@ export function AdminShell({
           </div>
         </header>
 
-        <main className="p-4 sm:p-6 max-w-7xl">{children}</main>
+        <main className="p-3 sm:p-6 max-w-7xl">{children}</main>
       </div>
     </div>
   );

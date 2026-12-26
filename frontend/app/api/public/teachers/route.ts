@@ -1,7 +1,10 @@
-import { NextRequest } from "next/server";
-import { proxyToBackend } from "@/lib/server/backend";
+import { findPublicTeachers } from "@/lib/server/content";
 import { FALLBACK_TEACHERS } from "@/lib/server/fallback-data";
+import { handle } from "@/lib/server/http";
 
-export async function GET(req: NextRequest) {
-  return proxyToBackend(req, { path: "/teachers", fallback: () => FALLBACK_TEACHERS });
+export const dynamic = "force-dynamic";
+
+/** Active teachers. Built-in roster only if the database cannot be read. */
+export async function GET() {
+  return handle("GET /api/public/teachers", findPublicTeachers, () => FALLBACK_TEACHERS);
 }

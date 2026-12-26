@@ -7,22 +7,45 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { Mail, MapPin, Phone, CheckCircle2 } from "lucide-react";
 import { SparkleButton } from "@/components/ui/SparkleButton";
 import { cn } from "@/lib/utils";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { BranchMap } from "@/components/sections/BranchMap";
-import { BRANCH_2GIS_MAIN, CONTACT_EMAIL, CONTACT_PHONE_HREF } from "@/lib/contact";
+import { branchMapUrl } from "@/lib/branches";
+import { useBranches } from "@/lib/useBranches";
+import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF } from "@/lib/contact";
+
+type Field = "name" | "email" | "age" | "city";
+
+/** Top to bottom, so the first invalid one gets the focus. */
+const CHECKED_FIELDS: Field[] = ["name", "email", "age", "city"];
+
+const AGE_MIN = 5;
+const AGE_MAX = 100;
+
+const EMPTY_FORM = {
+  name: "", email: "", phone: "", age: "", city: "", program: "", programOther: "", message: "",
+};
+
+/** Select value for "I'll write my own"; never sent to the server as is. */
+const OTHER = "__other__";
+
+/** Same limits as the server (lib/server/applications.ts), so a visitor sees
+ *  the problem next to the field instead of a rejected request. */
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 gsap.registerPlugin(ScrollTrigger);
 
 export function Contact() {
   const t          = useTranslations("contact");
+  const branches   = useBranches();
   const sectionRef = useRef<HTMLElement>(null);
   const leftRef    = useRef<HTMLDivElement>(null);
   const rightRef   = useRef<HTMLDivElement>(null);
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading]     = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", phone: "", program: "", message: "" });
+  const [form, setForm] = useState(EMPTY_FORM);
   const [programs, setPrograms] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<Field, string>>>({});
 
   useEffect(() => {
     const fetchPrograms = async () => {
@@ -63,19 +86,57 @@ export function Contact() {
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
+    // The visitor is fixing this field: drop its message right away.
+    setFieldErrors((errs) => ({ ...errs, [e.target.name]: undefined }));
+  };
+
+  const validate = (): Partial<Record<Field, string>> => {
+    const errs: Partial<Record<Field, string>> = {};
+    if (form.name.trim().length < 2) errs.name = t("form.errName");
+    if (!EMAIL_RE.test(form.email.trim())) errs.email = t("form.errEmail");
+    const age = Number(form.age);
+    if (!/^\d+$/.test(form.age.trim()) || age < AGE_MIN || age > AGE_MAX) {
+      errs.age = t("form.errAge", { min: AGE_MIN, max: AGE_MAX });
+    }
+    if (form.city.trim().length < 2) errs.city = t("form.errCity");
+    return errs;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setError(null);
-    
+
+    // The form is noValidate so every browser behaves the same (iOS Safari let
+    // an unchosen program through); the checks run here instead.
+    const errs = validate();
+    setFieldErrors(errs);
+    const firstInvalid = CHECKED_FIELDS.find((k) => errs[k]);
+    if (firstInvalid) {
+      document.getElementById(firstInvalid)?.focus();
+      return;
+    }
+
+    setLoading(true);
     try {
-      await api.submitApplication(form);
+      // Programme is optional: a course from the list, the visitor's own
+      // words, or nothing at all (the server stores "Не выбрано").
+      const program = form.program === OTHER ? form.programOther.trim() : form.program;
+      await api.submitApplication({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        age: Number(form.age),
+        city: form.city.trim(),
+        program,
+        message: form.message.trim(),
+      });
       setSubmitted(true);
-      setForm({ name: "", email: "", phone: "", program: "", message: "" });
+      setForm(EMPTY_FORM);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to submit application');
+      // Never show the raw server response: it is English JSON meant for
+      // developers. The detail stays in the console.
+      const tooMany = err instanceof ApiError && err.status === 429;
+      setError(t(tooMany ? "form.errTooMany" : "form.errGeneric", { phone: CONTACT_PHONE }));
       console.error('Application submission failed:', err);
     } finally {
       setLoading(false);
@@ -112,7 +173,16 @@ export function Contact() {
               {[
                 { Icon: Mail,   label: t("email"),   value: t("emailVal"),   sub: t("emailSub"),   href: `mailto:${CONTACT_EMAIL}` },
                 { Icon: Phone,  label: t("phone"),   value: t("phoneVal"),   sub: t("phoneSub"),   href: `tel:${CONTACT_PHONE_HREF}` },
-                { Icon: MapPin, label: t("address"), value: t("addressVal"), sub: t("addressSub"), href: BRANCH_2GIS_MAIN },
+                ...(branches.length > 0
+                  ? [{
+                      Icon: MapPin,
+                      label: t("address"),
+                      value: [...new Set(branches.map((branch) => branch.city))].join(", "),
+                      sub: branches.map((branch) => branch.address).join(" · "),
+                      // One branch opens its map; several, the list below.
+                      href: branches.length === 1 ? branchMapUrl(branches[0]) : "#branches",
+                    }]
+                  : []),
               ].map(({ Icon, label, value, sub, href }) => (
                 <a
                   key={label}
@@ -154,29 +224,59 @@ export function Contact() {
                 <div className="grid sm:grid-cols-2 gap-4">
                   <div className="flex flex-col gap-2">
                     <label htmlFor="name" className="text-sm font-medium text-slate-600">{t("form.name")} *</label>
-                    <input id="name" type="text" name="name" value={form.name} onChange={handleChange} required placeholder={t("form.namePh")} className={inputCls} />
+                    <input id="name" type="text" name="name" value={form.name} onChange={handleChange} required maxLength={100} autoComplete="name"
+                      aria-invalid={!!fieldErrors.name} aria-describedby={fieldErrors.name ? "name-error" : undefined}
+                      placeholder={t("form.namePh")} className={cn(inputCls, fieldErrors.name && "border-red-400 bg-red-50")} />
+                    {fieldErrors.name && <p id="name-error" className="text-xs text-red-600">{fieldErrors.name}</p>}
                   </div>
                   <div className="flex flex-col gap-2">
                     <label htmlFor="email" className="text-sm font-medium text-slate-600">{t("form.email")} *</label>
-                    <input id="email" type="email" name="email" value={form.email} onChange={handleChange} required placeholder={t("form.emailPh")} className={inputCls} />
+                    <input id="email" type="email" name="email" value={form.email} onChange={handleChange} required maxLength={254} autoComplete="email"
+                      aria-invalid={!!fieldErrors.email} aria-describedby={fieldErrors.email ? "email-error" : undefined}
+                      placeholder={t("form.emailPh")} className={cn(inputCls, fieldErrors.email && "border-red-400 bg-red-50")} />
+                    {fieldErrors.email && <p id="email-error" className="text-xs text-red-600">{fieldErrors.email}</p>}
                   </div>
                 </div>
                 <div className="flex flex-col gap-2">
                   <label htmlFor="phone" className="text-sm font-medium text-slate-600">{t("form.phone")}</label>
-                  <input id="phone" type="tel" name="phone" value={form.phone} onChange={handleChange} placeholder={t("form.phonePh")} className={inputCls} />
+                  <input id="phone" type="tel" name="phone" value={form.phone} onChange={handleChange} maxLength={30} autoComplete="tel" placeholder={t("form.phonePh")} className={inputCls} />
+                </div>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="flex flex-col gap-2">
+                    <label htmlFor="age" className="text-sm font-medium text-slate-600">{t("form.age")} *</label>
+                    <input id="age" type="text" inputMode="numeric" name="age" value={form.age} onChange={handleChange} required maxLength={3} autoComplete="off"
+                      aria-invalid={!!fieldErrors.age} aria-describedby={fieldErrors.age ? "age-error" : undefined}
+                      placeholder={t("form.agePh")} className={cn(inputCls, fieldErrors.age && "border-red-400 bg-red-50")} />
+                    {fieldErrors.age && <p id="age-error" className="text-xs text-red-600">{fieldErrors.age}</p>}
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <label htmlFor="city" className="text-sm font-medium text-slate-600">{t("form.city")} *</label>
+                    <input id="city" type="text" name="city" value={form.city} onChange={handleChange} required maxLength={100} autoComplete="address-level2"
+                      aria-invalid={!!fieldErrors.city} aria-describedby={fieldErrors.city ? "city-error" : undefined}
+                      placeholder={t("form.cityPh")} className={cn(inputCls, fieldErrors.city && "border-red-400 bg-red-50")} />
+                    {fieldErrors.city && <p id="city-error" className="text-xs text-red-600">{fieldErrors.city}</p>}
+                  </div>
                 </div>
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="program" className="text-sm font-medium text-slate-600">{t("form.program")} *</label>
-                  <select id="program" name="program" value={form.program} onChange={handleChange} required
+                  <label htmlFor="program" className="text-sm font-medium text-slate-600">
+                    {t("form.program")} <span className="text-slate-400 font-normal">({t("form.optional")})</span>
+                  </label>
+                  <select id="program" name="program" value={form.program} onChange={handleChange}
                     className="px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 text-sm focus:outline-none focus:border-green-200 transition-all appearance-none"
                   >
-                    <option value="" disabled>{t("form.programPh")}</option>
+                    <option value="">{t("form.programPh")}</option>
                     {programs.map((p) => <option key={p} value={p}>{p}</option>)}
+                    <option value={OTHER}>{t("form.programOther")}</option>
                   </select>
+                  {form.program === OTHER && (
+                    <input id="programOther" type="text" name="programOther" value={form.programOther} onChange={handleChange}
+                      maxLength={100} autoFocus aria-label={t("form.programOther")}
+                      placeholder={t("form.programOtherPh")} className={inputCls} />
+                  )}
                 </div>
                 <div className="flex flex-col gap-2">
                   <label htmlFor="message" className="text-sm font-medium text-slate-600">{t("form.message")}</label>
-                  <textarea id="message" name="message" value={form.message} onChange={handleChange} rows={4}
+                  <textarea id="message" name="message" value={form.message} onChange={handleChange} rows={4} maxLength={2000}
                     placeholder={t("form.messagePh")}
                     className={cn(inputCls, "resize-none")}
                   />
@@ -189,7 +289,7 @@ export function Contact() {
                 </SparkleButton>
 
                 {error && (
-                  <div className="bg-red-900/30 border border-red-500/30 rounded-lg p-3 text-red-300 text-sm">
+                  <div role="alert" className="bg-red-50 border border-red-200 rounded-lg p-3 text-red-700 text-sm">
                     {error}
                   </div>
                 )}
@@ -200,7 +300,7 @@ export function Contact() {
           </div>
         </div>
 
-        <BranchMap />
+        <BranchMap branches={branches} />
       </div>
     </section>
   );

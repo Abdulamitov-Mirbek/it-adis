@@ -30,7 +30,7 @@ export function RecentActivity() {
         action={
           <Link
             href="/admin/applications"
-            className="inline-flex items-center gap-1 text-[13px] font-medium text-green-700 hover:text-green-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 rounded"
+            className="inline-flex items-center gap-1 min-h-10 sm:min-h-0 text-[13px] font-medium text-green-700 hover:text-green-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-600 rounded"
           >
             {t("viewAll")}
             <ArrowRight size={14} aria-hidden="true" />
@@ -71,7 +71,7 @@ export function RecentActivity() {
             return (
               <li
                 key={application.id}
-                className="flex items-center gap-4 px-5 py-3.5 hover:bg-slate-50 transition-colors"
+                className="flex items-center gap-3 sm:gap-4 px-4 sm:px-5 py-3.5 hover:bg-slate-50 transition-colors"
               >
                 <span
                   className="grid place-items-center w-8 h-8 rounded-full bg-green-100 text-green-700 ring-1 ring-green-600/30 text-xs font-semibold shrink-0"

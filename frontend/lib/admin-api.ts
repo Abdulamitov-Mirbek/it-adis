@@ -9,6 +9,7 @@ import {
   Course,
   Teacher,
 } from "./types/admin";
+import type { Branch } from "./branches";
 import { adminSession } from "./admin-session";
 
 const API_BASE_URL = "/api";
@@ -224,6 +225,31 @@ class AdminAPI {
       method: "POST",
       body,
     });
+  }
+
+  // ── Branches ──────────────────────────────────────────────────────────────
+
+  /** Everything, hidden included — the public site has its own endpoint. */
+  getBranches(): Promise<Branch[]> {
+    return this.request<Branch[]>("/admin/branches");
+  }
+
+  createBranch(branch: Partial<Branch>): Promise<Branch> {
+    return this.request<Branch>("/admin/branches", {
+      method: "POST",
+      body: JSON.stringify(branch),
+    });
+  }
+
+  updateBranch(id: string, branch: Partial<Branch>): Promise<Branch> {
+    return this.request<Branch>(`/admin/branches/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(branch),
+    });
+  }
+
+  deleteBranch(id: string): Promise<Branch> {
+    return this.request<Branch>(`/admin/branches/${id}`, { method: "DELETE" });
   }
 }
 

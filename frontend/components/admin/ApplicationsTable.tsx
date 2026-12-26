@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import { Mail, Phone } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { adminAPI, ApiRequestError } from "@/lib/admin-api";
+import { cn } from "@/lib/utils";
 import type { Application } from "@/lib/types/admin";
 import { Card, CardHeader, Select } from "./ui/primitives";
 import { EmptyState, ErrorState, TableSkeleton } from "./ui/states";
@@ -18,9 +19,12 @@ const PAGE_SIZE = 10;
 function StatusControl({
   application,
   onChanged,
+  fullWidth = false,
 }: {
   application: Application;
   onChanged: (updated: Application["status"]) => void;
+  /** Stretch across the card in the phone layout. */
+  fullWidth?: boolean;
 }) {
   const t = useTranslations("admin.applications");
   const statusMeta = useStatusMeta();
@@ -50,13 +54,13 @@ function StatusControl({
   };
 
   return (
-    <div className="flex flex-col items-start gap-1">
+    <div className={cn("flex flex-col gap-1", fullWidth ? "items-stretch" : "items-start")}>
       <Select
         aria-label={t("statusFor", { name: application.name })}
         value={application.status}
         disabled={saving}
         onChange={(event) => handleChange(event.target.value as Application["status"])}
-        className="h-8 text-[13px] w-36"
+        className={cn(fullWidth ? "h-11 w-full" : "h-8 text-[13px] w-36")}
       >
         {APPLICATION_STATUSES.map((status) => (
           <option key={status} value={status}>
@@ -65,12 +69,23 @@ function StatusControl({
         ))}
       </Select>
       {failed && (
-        <span className="text-[11px] text-red-700 max-w-36" role="alert">
+        <span className={cn("text-[11px] text-red-700", !fullWidth && "max-w-36")} role="alert">
           {failed}
         </span>
       )}
     </div>
   );
+}
+
+/** "16 лет · Ош"; nothing for applications sent before the form asked. */
+function AgeAndCity({ application }: { application: Application }) {
+  const t = useTranslations("admin.applications");
+  const parts = [
+    application.age != null && t("age", { age: application.age }),
+    application.city,
+  ].filter(Boolean);
+  if (parts.length === 0) return null;
+  return <p className="text-[13px] text-slate-600 break-words">{parts.join(" · ")}</p>;
 }
 
 export function ApplicationsTable() {
@@ -120,7 +135,7 @@ export function ApplicationsTable() {
               // filter is meaningless against the new one.
               setPage(1);
             }}
-            className="h-9 text-[13px] w-40"
+            className="h-9 text-[13px] w-full sm:w-40"
           >
             <option value="">{t("allStatuses")}</option>
             {APPLICATION_STATUSES.map((status) => (
@@ -149,7 +164,63 @@ export function ApplicationsTable() {
 
       {!isLoading && !error && applications.length > 0 && (
         <>
-          <TableWrap>
+          {/* Phones: one card per application. Five columns do not fit in
+              360px, and a sideways-scrolling table hides the status control
+              off-screen, which is the one thing the operator came to change. */}
+          <ul className="md:hidden divide-y divide-dark-border">
+            {applications.map((application) => (
+              <li key={application.id} className="px-4 py-4 space-y-3">
+                <div className="flex items-start justify-between gap-3">
+                  <p className="min-w-0 font-medium text-slate-900 break-words">
+                    {application.name}
+                  </p>
+                  <span className="shrink-0 text-xs text-slate-500 tabular-nums pt-0.5">
+                    {formatDate(application.createdAt)}
+                  </span>
+                </div>
+
+                <AgeAndCity application={application} />
+
+                <p className="text-[13px] text-slate-600">
+                  <span className="text-slate-500">{t("columns.programme")}: </span>
+                  {application.course?.title ?? application.program}
+                </p>
+
+                {application.message && (
+                  <p className="text-[13px] text-slate-500 whitespace-pre-line break-words line-clamp-4">
+                    {application.message}
+                  </p>
+                )}
+
+                <div className="flex flex-wrap gap-2">
+                  <a
+                    href={`mailto:${application.email}`}
+                    className="inline-flex items-center gap-1.5 min-h-10 max-w-full rounded-lg border border-slate-200 bg-white px-3 text-[13px] text-slate-700 hover:text-green-700 hover:border-green-200 transition-colors"
+                  >
+                    <Mail size={14} className="text-slate-500 shrink-0" aria-hidden="true" />
+                    <span className="truncate">{application.email}</span>
+                  </a>
+                  {application.phone && (
+                    <a
+                      href={`tel:${application.phone}`}
+                      className="inline-flex items-center gap-1.5 min-h-10 rounded-lg border border-slate-200 bg-white px-3 text-[13px] text-slate-700 hover:text-green-700 hover:border-green-200 transition-colors"
+                    >
+                      <Phone size={14} className="text-slate-500 shrink-0" aria-hidden="true" />
+                      {application.phone}
+                    </a>
+                  )}
+                </div>
+
+                <StatusControl
+                  application={application}
+                  fullWidth
+                  onChanged={(status) => applyLocalStatus(application.id, status)}
+                />
+              </li>
+            ))}
+          </ul>
+
+          <TableWrap className="hidden md:block">
             <thead>
               <tr>
                 <Th>{t("columns.applicant")}</Th>
@@ -167,6 +238,7 @@ export function ApplicationsTable() {
                       <p className="font-medium text-slate-900 truncate">
                         {application.name}
                       </p>
+                      <AgeAndCity application={application} />
                       {application.message && (
                         <p
                           className="text-[13px] text-slate-500 truncate max-w-xs"

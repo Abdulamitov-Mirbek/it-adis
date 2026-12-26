@@ -22,7 +22,7 @@ export function Navbar() {
     { label: t("courses"),  href: "#courses" },
     { label: t("about"),    href: "#about" },
     { label: t("teachers"), href: "#teachers" },
-    { label: t("reviews"),  href: "#reviews" },
+    { label: t("faq"),      href: "#faq" },
     { label: t("contact"),  href: "#contact" },
   ];
 
@@ -79,19 +79,19 @@ export function Navbar() {
               aria-label="IT ADIS home"
             >
               <div className="relative">
-                <ITAdisLogoInline height={34} />
+                <ITAdisLogoInline height={42} />
                 {/* subtle glow behind logo */}
                 <div className="absolute inset-0 bg-green-600 blur-2xl opacity-0 group-hover:opacity-10 transition-opacity rounded-full pointer-events-none" />
               </div>
             </button>
 
             {/* ── Desktop nav ───────────────────────── */}
-            <ul className="hidden md:flex items-center gap-1">
+            <ul className="hidden xl:flex items-center gap-1">
               {NAV_LINKS.map((link) => (
                 <li key={link.href}>
                   <button
                     onClick={() => scrollTo(link.href)}
-                    className="relative px-4 py-2 text-sm font-medium text-slate-600 hover:text-green-700 transition-colors duration-200 group"
+                    className="relative px-4 py-2 text-sm font-medium whitespace-nowrap text-slate-600 hover:text-green-700 transition-colors duration-200 group"
                   >
                     {link.label}
                     <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-0.5 bg-green-600 group-hover:w-3/4 transition-all duration-300 rounded-full" />
@@ -101,7 +101,7 @@ export function Navbar() {
             </ul>
 
             {/* ── Right controls ────────────────────── */}
-            <div className="hidden md:flex items-center gap-3">
+            <div className="hidden xl:flex items-center gap-3">
               <LanguageSwitcher />
               <SparkleButton
                 onClick={() => scrollTo("#contact")}
@@ -112,7 +112,7 @@ export function Navbar() {
             </div>
 
             {/* ── Mobile toggle ─────────────────────── */}
-            <div className="md:hidden flex items-center gap-2">
+            <div className="xl:hidden flex items-center gap-2">
               <LanguageSwitcher />
               <button
                 onClick={() => setMenuOpen(!menuOpen)}
@@ -129,13 +129,13 @@ export function Navbar() {
       {/* ── Mobile fullscreen menu ──────────────────── */}
       <div
         className={cn(
-          "fixed inset-0 z-40 flex flex-col md:hidden transition-all duration-500",
+          "fixed inset-0 z-40 flex flex-col xl:hidden transition-all duration-500",
           menuOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         )}
       >
         <div className="absolute inset-0 bg-dark/95 backdrop-blur-2xl" />
         <div className="relative z-10 flex flex-col items-center justify-center h-full gap-7 px-8">
-          <ITAdisLogoInline height={40} />
+          <ITAdisLogoInline height={52} />
           {NAV_LINKS.map((link, i) => (
             <button
               key={link.href}
