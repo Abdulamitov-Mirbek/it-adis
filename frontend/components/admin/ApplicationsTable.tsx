@@ -77,6 +77,17 @@ function StatusControl({
   );
 }
 
+/** "16 лет · Ош"; nothing for applications sent before the form asked. */
+function AgeAndCity({ application }: { application: Application }) {
+  const t = useTranslations("admin.applications");
+  const parts = [
+    application.age != null && t("age", { age: application.age }),
+    application.city,
+  ].filter(Boolean);
+  if (parts.length === 0) return null;
+  return <p className="text-[13px] text-slate-600 break-words">{parts.join(" · ")}</p>;
+}
+
 export function ApplicationsTable() {
   const t = useTranslations("admin.applications");
   const statusMeta = useStatusMeta();
@@ -168,6 +179,8 @@ export function ApplicationsTable() {
                   </span>
                 </div>
 
+                <AgeAndCity application={application} />
+
                 <p className="text-[13px] text-slate-600">
                   <span className="text-slate-500">{t("columns.programme")}: </span>
                   {application.course?.title ?? application.program}
@@ -225,6 +238,7 @@ export function ApplicationsTable() {
                       <p className="font-medium text-slate-900 truncate">
                         {application.name}
                       </p>
+                      <AgeAndCity application={application} />
                       {application.message && (
                         <p
                           className="text-[13px] text-slate-500 truncate max-w-xs"

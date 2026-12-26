@@ -53,6 +53,8 @@ export interface Application {
   email: string;
   phone: string | null;
   message: string | null;
+  age: number | null;
+  city: string | null;
   program: string;
   status: ApplicationStatus;
   isRead: boolean;

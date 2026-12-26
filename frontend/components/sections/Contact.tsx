@@ -13,7 +13,17 @@ import { branchMapUrl } from "@/lib/branches";
 import { useBranches } from "@/lib/useBranches";
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF } from "@/lib/contact";
 
-type Field = "name" | "email";
+type Field = "name" | "email" | "age" | "city";
+
+/** Top to bottom, so the first invalid one gets the focus. */
+const CHECKED_FIELDS: Field[] = ["name", "email", "age", "city"];
+
+const AGE_MIN = 5;
+const AGE_MAX = 100;
+
+const EMPTY_FORM = {
+  name: "", email: "", phone: "", age: "", city: "", program: "", programOther: "", message: "",
+};
 
 /** Select value for "I'll write my own"; never sent to the server as is. */
 const OTHER = "__other__";
@@ -32,7 +42,7 @@ export function Contact() {
   const rightRef   = useRef<HTMLDivElement>(null);
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading]     = useState(false);
-  const [form, setForm] = useState({ name: "", email: "", phone: "", program: "", programOther: "", message: "" });
+  const [form, setForm] = useState(EMPTY_FORM);
   const [programs, setPrograms] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<Field, string>>>({});
@@ -84,6 +94,11 @@ export function Contact() {
     const errs: Partial<Record<Field, string>> = {};
     if (form.name.trim().length < 2) errs.name = t("form.errName");
     if (!EMAIL_RE.test(form.email.trim())) errs.email = t("form.errEmail");
+    const age = Number(form.age);
+    if (!/^\d+$/.test(form.age.trim()) || age < AGE_MIN || age > AGE_MAX) {
+      errs.age = t("form.errAge", { min: AGE_MIN, max: AGE_MAX });
+    }
+    if (form.city.trim().length < 2) errs.city = t("form.errCity");
     return errs;
   };
 
@@ -95,7 +110,7 @@ export function Contact() {
     // an unchosen program through); the checks run here instead.
     const errs = validate();
     setFieldErrors(errs);
-    const firstInvalid = (["name", "email"] as Field[]).find((k) => errs[k]);
+    const firstInvalid = CHECKED_FIELDS.find((k) => errs[k]);
     if (firstInvalid) {
       document.getElementById(firstInvalid)?.focus();
       return;
@@ -110,11 +125,13 @@ export function Contact() {
         name: form.name.trim(),
         email: form.email.trim(),
         phone: form.phone.trim(),
+        age: Number(form.age),
+        city: form.city.trim(),
         program,
         message: form.message.trim(),
       });
       setSubmitted(true);
-      setForm({ name: "", email: "", phone: "", program: "", programOther: "", message: "" });
+      setForm(EMPTY_FORM);
     } catch (err) {
       // Never show the raw server response: it is English JSON meant for
       // developers. The detail stays in the console.
@@ -223,6 +240,22 @@ export function Contact() {
                 <div className="flex flex-col gap-2">
                   <label htmlFor="phone" className="text-sm font-medium text-slate-600">{t("form.phone")}</label>
                   <input id="phone" type="tel" name="phone" value={form.phone} onChange={handleChange} maxLength={30} autoComplete="tel" placeholder={t("form.phonePh")} className={inputCls} />
+                </div>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="flex flex-col gap-2">
+                    <label htmlFor="age" className="text-sm font-medium text-slate-600">{t("form.age")} *</label>
+                    <input id="age" type="text" inputMode="numeric" name="age" value={form.age} onChange={handleChange} required maxLength={3} autoComplete="off"
+                      aria-invalid={!!fieldErrors.age} aria-describedby={fieldErrors.age ? "age-error" : undefined}
+                      placeholder={t("form.agePh")} className={cn(inputCls, fieldErrors.age && "border-red-400 bg-red-50")} />
+                    {fieldErrors.age && <p id="age-error" className="text-xs text-red-600">{fieldErrors.age}</p>}
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    <label htmlFor="city" className="text-sm font-medium text-slate-600">{t("form.city")} *</label>
+                    <input id="city" type="text" name="city" value={form.city} onChange={handleChange} required maxLength={100} autoComplete="address-level2"
+                      aria-invalid={!!fieldErrors.city} aria-describedby={fieldErrors.city ? "city-error" : undefined}
+                      placeholder={t("form.cityPh")} className={cn(inputCls, fieldErrors.city && "border-red-400 bg-red-50")} />
+                    {fieldErrors.city && <p id="city-error" className="text-xs text-red-600">{fieldErrors.city}</p>}
+                  </div>
                 </div>
                 <div className="flex flex-col gap-2">
                   <label htmlFor="program" className="text-sm font-medium text-slate-600">

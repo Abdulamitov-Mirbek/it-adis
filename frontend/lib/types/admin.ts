@@ -63,6 +63,9 @@ export interface Application {
   email: string;
   phone?: string;
   message?: string;
+  /** Null for applications sent before the form asked. */
+  age?: number | null;
+  city?: string | null;
   program: string;
   status: 'PENDING' | 'REVIEWING' | 'ACCEPTED' | 'REJECTED';
   createdAt: string;

@@ -17,6 +17,10 @@ export const APPLICATION_SCHEMA: Schema = {
   name: { type: "string", minLength: 2, maxLength: 100 },
   email: { type: "email" },
   phone: { type: "string", optional: true, maxLength: 30 },
+  // Required by the form, optional here: a page opened before these fields
+  // existed must still be able to send its application.
+  age: { type: "int", optional: true, min: 5, max: 100 },
+  city: { type: "string", optional: true, maxLength: 100 },
   // Optional: a visitor may pick a course, type their own wish, or not know
   // yet. The form must never be rejected over it.
   program: { type: "string", optional: true, maxLength: 100 },
@@ -27,6 +31,8 @@ export interface ApplicationInput {
   name: string;
   email: string;
   phone?: string | null;
+  age?: number | null;
+  city?: string | null;
   program?: string | null;
   message?: string | null;
 }
@@ -34,25 +40,39 @@ export interface ApplicationInput {
 /** Stored when the visitor chose nothing; the column is NOT NULL. */
 export const PROGRAM_NOT_CHOSEN = "Не выбрано";
 
+/** PostgREST: the request names a column the table does not have. */
+const UNKNOWN_COLUMN = "PGRST204";
+
 export async function createApplication(input: ApplicationInput) {
   const now = nowIso();
-  const application = unwrap<Application>(
-    await from(TABLES.applications)
-      .insert({
-        id: newId(),
-        name: input.name,
-        email: input.email,
-        phone: input.phone ?? null,
-        program: input.program?.trim() || PROGRAM_NOT_CHOSEN,
-        message: input.message ?? null,
-        status: "PENDING",
-        createdAt: now,
-        updatedAt: now,
-      })
-      .select()
-      .single(),
-    "applications.create"
-  );
+  const age = input.age ?? null;
+  const city = input.city?.trim() || null;
+  const row = {
+    id: newId(),
+    name: input.name,
+    email: input.email,
+    phone: input.phone ?? null,
+    program: input.program?.trim() || PROGRAM_NOT_CHOSEN,
+    message: input.message ?? null,
+    status: "PENDING",
+    createdAt: now,
+    updatedAt: now,
+  };
+  const insert = (values: object) =>
+    from(TABLES.applications).insert(values).select().single();
+
+  let result = await insert({ ...row, age, city });
+  if (result.error?.code === UNKNOWN_COLUMN) {
+    // 007_application_age_city.sql has not been run yet. An application must
+    // not be lost over that: keep the answers in the message instead.
+    console.warn("[IT ADIS] applications.age/city are missing; run 007_application_age_city.sql");
+    const extra = [age !== null && `Возраст: ${age}`, city && `Город: ${city}`].filter(Boolean);
+    result = await insert({
+      ...row,
+      message: [extra.join(", "), row.message].filter(Boolean).join("\n") || null,
+    });
+  }
+  const application = unwrap<Application>(result, "applications.create");
 
   // Id only: the log is not the place for an applicant's name and e-mail.
   console.log(`[IT ADIS] New application ${application.id} for "${application.program}"`);

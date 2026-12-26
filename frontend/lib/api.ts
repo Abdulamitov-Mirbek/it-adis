@@ -22,6 +22,8 @@ export interface Application {
   name: string;
   email: string;
   phone?: string;
+  age: number;
+  city: string;
   message?: string;
   program: string;
   courseId?: string;
